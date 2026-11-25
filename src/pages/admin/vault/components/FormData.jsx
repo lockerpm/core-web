@@ -138,10 +138,11 @@ function FormData(props) {
   const handleSave = async () => {
     form.validateFields().then(async (values) => {
       setCallingAPI(true);
+      const isLogin = type === CipherType.Login;
       if (cloneMode || !originItem?.id) {
-        await createCipher(values);
+        await createCipher(isLogin ? { ...values, totp } : values);
       } else {
-        if (type === CipherType.Login) {
+        if (isLogin) {
           await editCipher({
             ...values,
             totp,
