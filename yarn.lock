@@ -1868,10 +1868,10 @@
   resolved "https://registry.npmjs.org/@leichtgewicht/ip-codec/-/ip-codec-2.0.4.tgz"
   integrity sha512-Hcv+nVC0kZnQ3tD9GVu5xSMR4VVYOteQIr/hwFPVEvPdlXqgGEuRjiheChHgdM+JyqdgNcmzZOX/tnl0JOiI7A==
 
-"@lockerpm/client-service@^2.4.0":
-  version "2.4.0"
-  resolved "https://registry.yarnpkg.com/@lockerpm/client-service/-/client-service-2.4.0.tgz#90aa0141eb9c8a4831c9a1ff028ab4dbdf40e232"
-  integrity sha512-yoIpo4wMbj0Ly/9XmhNODHbxRTdvFssXFHkTevvjaGYjOeqn5lMJ1Epxid1m0pEkAN61Xx4ShjEt1GqGKIk26Q==
+"@lockerpm/client-service@2.4.1":
+  version "2.4.1"
+  resolved "https://registry.yarnpkg.com/@lockerpm/client-service/-/client-service-2.4.1.tgz#45a3543c4b5d0f6e9c90cd6fcd1b0c9c4a788755"
+  integrity sha512-ergq/y+0rWZMDkUPFXkCmMpSIEWBOFB5AoiOVkuIqa8KmzyD2Xv2btjYd98V10xyDK+oa/OhRFlftHP7YFpPEw==
   dependencies:
     "@noble/hashes" "^2.2.0"
     axios "^1.18.1"

@@ -92,6 +92,7 @@ const SecurityKeyForm = (props) => {
   const getPwl = async () => {
     setCallingAPI(true)
     try {
+      await common.serviceSetApiToken();
       const response = await service.getPasswordless({
         email: userInfo.email,
         devicePath: selectedDevice.path,

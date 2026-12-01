@@ -29,6 +29,7 @@ const PasskeyForm = (props) => {
   const getPwl = async () => {
     setCallingAPI(true)
     try {
+      await common.serviceSetApiToken();
       const response = await service.getPasswordlessUsingPasskeys({
         email: userInfo.email,
       })
