@@ -2,6 +2,7 @@ import global from '../config/global';
 import { ConstantsService } from '../core-js/src/services/constants.service';
 import { SymmetricCryptoKey } from '../core-js/src/models/domain';
 import { Utils } from '../core-js/src/misc/utils';
+import { AsymmetricKeyType } from '../core-js/src/enums/asymmetricKeyType';
 
 async function make_key(
   username,
@@ -32,7 +33,9 @@ async function unlock(data = {
   access_token,
   key,
   private_key,
+  pq_private_key,
   kdf,
+  kdf_version,
   kdf_iterations,
   kdf_memory,
   kdf_parallelism
@@ -58,6 +61,7 @@ async function unlock(data = {
       global.jsCore.tokenService.getUserId(),
       data.username,
       data.kdf,
+      data.kdf_version ?? userInfo.kdf_version ?? 0,
       data.kdf_iterations,
       data.kdf_memory,
       data.kdf_parallelism
@@ -66,6 +70,11 @@ async function unlock(data = {
     await global.jsCore.cryptoService.setKeyHash(hashedPassword)
     await global.jsCore.cryptoService.setEncKey(data.key)
     await global.jsCore.cryptoService.setEncPrivateKey(data.private_key)
+    // No-op when null: the user has no post-quantum key yet.
+    await global.jsCore.cryptoService.setEncPrivateKey(
+      data.pq_private_key,
+      AsymmetricKeyType.MlKem768P384
+    )
     await global.jsCore.storageService.save(ConstantsService.lastActiveKey, new Date().getTime())
   }
 }

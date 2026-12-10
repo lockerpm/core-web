@@ -10,6 +10,7 @@ import securityEAViewComponents from "./components/security/emergency-access-vie
 import { CipherData } from "../../../core-js/src/models/data";
 import { CipherMapper } from "../../../core-js/src/constants";
 import { SymmetricCryptoKey, EncString, Cipher } from "../../../core-js/src/models/domain";
+import { AsymmetricKeyType } from "../../../core-js/src/enums/asymmetricKeyType";
 
 import emergencyAccessServices from "../../../services/emergency-access";
 
@@ -94,21 +95,25 @@ const EmergencyAccessView = (props) => {
       .map(i => i.type)
     // Get enc key
     let encKey = null
-    const keyBuffer = await global.jsCore.cryptoService.rsaDecrypt(response.key_encrypted)
+    // RSA or post-quantum, depending on which of our keys the grantor wrapped it to.
+    const keyBuffer = await global.jsCore.cryptoService.decryptWithPrivateKey(response.key_encrypted)
     encKey = new SymmetricCryptoKey(keyBuffer)
 
-    // Decrypt orgs
+    // Decrypt orgs with the grantor's private keys: an org key may be wrapped to either one.
     const orgMap = {}
     try {
-      const privateKey = await global.jsCore.cryptoService.decryptToBytes(
-        new EncString(response.private_key),
-        encKey
-      )
+      const decryptGrantorKey = (encPrivateKey) => encPrivateKey
+        ? global.jsCore.cryptoService.decryptToBytes(new EncString(encPrivateKey), encKey)
+        : null
+      const grantorPrivateKeys = {
+        [AsymmetricKeyType.Rsa2048]: await decryptGrantorKey(response.private_key),
+        [AsymmetricKeyType.MlKem768P384]: await decryptGrantorKey(response.pq_private_key)
+      }
       const promises = []
       const _getOrgKey = async (id, key) => {
-        const decKeyBuffer = await global.jsCore.cryptoService.rsaDecrypt(
+        const decKeyBuffer = await global.jsCore.cryptoService.decryptWithPrivateKey(
           key,
-          privateKey
+          grantorPrivateKeys
         )
         orgMap[id] = new SymmetricCryptoKey(decKeyBuffer)
       }

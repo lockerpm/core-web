@@ -920,16 +920,6 @@
       "add_new_key": "Ajouter une nouvelle clé",
       "require_passwordless": "Une connexion sans mot de passe est requise dans votre entreprise et ne peut pas être désactivée."
     },
-    "mobile_passwordless": {
-      "title": "Connexion sans mot de passe mobile",
-      "description": "Scannez un code QR pour vous connecter à l'application mobile.",
-      "action": "Scanner le QR code",
-      "enter_code": "Entrez le code OTP depuis l'application mobile ici",
-      "code": "Code OTP",
-      "point_phone": "Pointez l'appareil photo de votre téléphone sur le QR Code ci-dessous pour confirmer la connexion",
-      "expire_in": "Le code expire dans : {{expireCountdown}}s",
-      "expired": "Code QR expiré"
-    },
     "encryption_key_settings": {
       "title": "Paramètres de clé de chiffrement",
       "description": "Sélectionnez l’algorithme de chiffrement utilisé par Locker pour protéger vos données.",

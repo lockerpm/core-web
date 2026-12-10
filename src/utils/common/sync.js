@@ -16,6 +16,7 @@ const syncProfile = async (data) => {
   await global.jsCore.syncService.syncProfile({
     key: profile?.key,
     privateKey: profile?.privateKey,
+    pqPrivateKey: profile?.pqPrivateKey,
     organizations: profile?.organizations,
     securityStamp: profile?.securityStamp || "",
     emailVerified: profile?.emailVerified || false

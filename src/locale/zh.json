@@ -920,16 +920,6 @@
       "add_new_key": "新增",
       "require_passwordless": "您的企業需要無密碼登入且無法關閉"
     },
-    "mobile_passwordless": {
-      "title": "手機無密碼登入",
-      "description": "掃描二維碼登入手機應用程式。",
-      "action": "掃描二維碼",
-      "enter_code": "在此輸入行動應用程式中的 OTP 碼",
-      "code": "OTP 代碼",
-      "point_phone": "將手機相機對準下面的二維碼以確認登入",
-      "expire_in": "二維碼過期時間：{{expireCountdown}}s",
-      "expired": "二維碼已過期"
-    },
     "encryption_key_settings": {
       "title": "加密金鑰設定",
       "description": "選擇 Locker 用於保護您資料的加密演算法。",

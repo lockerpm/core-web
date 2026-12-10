@@ -32,6 +32,7 @@ export default {
   USERS_ME_PURGE: `${FLAT_FORM}/users/me/purge`,
   USERS_ME_DEVICES: `${FLAT_FORM}/users/me/devices`,
   USERS_ME_PASSWORD: `${FLAT_FORM}/users/me/password`,
+  USERS_ME_PQ_KEYS: `${FLAT_FORM}/users/me/pq_keys`,
   USERS_ME_BLOCK_BY_2FA: `${FLAT_FORM}/users/me/block_by_2fa`,
   USERS_ME_DEVICE: `${FLAT_FORM}/users/me/devices/:device_id`,
   USERS_SESSION_REVOKE_ALL: `${FLAT_FORM}/users/session/revoke_all`,
