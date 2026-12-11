@@ -40,8 +40,14 @@ const Actions = (props) => {
   }
 
   const confirm = async () => {
-    const publicKey = await emergencyAccessServices.get_public_key(contact.id);
-    const key = await common.generateAccessKey(publicKey)
+    let key = null
+    try {
+      const response = await emergencyAccessServices.get_public_key(contact.id);
+      key = await common.generateAccessKey(response)
+    } catch (error) {
+      global.pushError(error)
+      return
+    }
     await emergencyAccessServices.confirm(contact.id, { key }).then(() => {
       fetchTrusted();
       global.pushSuccess(t('notification.success.emergency_access.confirmed', { user: contact.email }))

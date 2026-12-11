@@ -126,10 +126,14 @@ function ShareMembers(props) {
 
   const handleAddMemberGroup = async (v) => {
     const item = membersGroups.find((d) => d.id === v || d.email === v)
-    if (item.type === 'group') {
-      await addGroup(item)
-    } else {
-      await addMember(item)
+    try {
+      if (item.type === 'group') {
+        await addGroup(item)
+      } else {
+        await addMember(item)
+      }
+    } catch (error) {
+      global.pushError(error)
     }
   }
 
@@ -139,10 +143,7 @@ function ShareMembers(props) {
       result.members
         .filter(m => !!m.email)
         .map(async m => {
-          const publicKey = m.public_key
-          const key = publicKey
-            ? await common.clientGenerateMemberKey(publicKey, orgKey)
-            : null
+          const key = await common.clientGenerateMemberKey(m, orgKey)
           return {
             username: m.email,
             key
@@ -167,9 +168,7 @@ function ShareMembers(props) {
         .filter(m => !!m.email)
         .map(async m => {
           const response = await sharingServices.get_public_key({ email: m.email })
-          const key = response.public_key
-            ? await common.clientGenerateMemberKey(response.public_key, orgKey)
-            : null
+          const key = await common.clientGenerateMemberKey(response, orgKey)
           return {
             id: null,
             username: m.email,
@@ -246,8 +245,15 @@ function ShareMembers(props) {
 
   const handleConfirmMember = async (item) => {
     setCallingAPI(true)
-    const response = await sharingServices.get_public_key({ email: item.email })
-    const key = response?.public_key ? await common.clientGenerateMemberKey(response?.public_key, orgKey) : null
+    let key = null
+    try {
+      const response = await sharingServices.get_public_key({ email: item.email })
+      key = await common.clientGenerateMemberKey(response, orgKey)
+    } catch (error) {
+      global.pushError(error)
+      setCallingAPI(false)
+      return
+    }
     sharingServices.add_sharing_member(cipherOrFolder.organizationId, item.id, { key }).then(() => {
       global.pushSuccess(t('notification.success.sharing.confirm_member_success'))
       if (item.isNew) {

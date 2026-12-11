@@ -236,9 +236,7 @@ function Notifications() {
       const members = await Promise.all(
         emails.map(async email => {
           const response = await sharingServices.get_public_key({ email })
-          const key = response?.public_key
-            ? await global.jsCore.cryptoService.generateMemberKey(response.public_key, { id: sharingId })
-            : null
+          const key = await common.clientGenerateMemberKey(response, orgKey)
           return {
             username: email,
             key

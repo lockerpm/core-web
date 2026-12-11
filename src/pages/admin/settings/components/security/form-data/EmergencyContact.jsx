@@ -43,15 +43,19 @@ function EmergencyContactFormData(props) {
   const handleSave = async () => {
     form.validateFields().then(async (values) => {
       setCallingAPI(true);
-      await createEmergencyContact(values);
+      try {
+        await createEmergencyContact(values);
+        onClose();
+      } catch (error) {
+        global.pushError(error);
+      }
       setCallingAPI(false);
-      onClose();
     })
   }
 
   const createEmergencyContact = async (values) => {
-    const { public_key: publicKey } = await sharingServices.get_public_key({ email: values.email });
-    const key = await common.generateAccessKey(publicKey);
+    const response = await sharingServices.get_public_key({ email: values.email });
+    const key = await common.generateAccessKey(response);
     await emergencyAccessServices.invite({
       ...values,
       key
