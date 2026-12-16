@@ -12,7 +12,8 @@ function NoticeCards(props) {
   const {
     ConfirmMyShare,
     EmergencyAccessInvitations,
-    UnsafeShares
+    UnsafeShares,
+    UnsafeEmergencyAccess
   } = noticeCardComponents;
 
   const { usePqShareState } = postQuantumComponents;
@@ -75,6 +76,7 @@ function NoticeCards(props) {
           onClose={() => setUnsafeSharesClosed(true)}
         />
       }
+      <UnsafeEmergencyAccess />
       {
         confirmMyShareVisible && <ConfirmMyShare />
       }

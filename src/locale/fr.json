@@ -1481,7 +1481,9 @@
       "recovery_in_progress": "Elle ne peut pas être mise à jour pendant qu'une demande de récupération est en cours.",
       "update_title": "Mettre à jour le chiffrement",
       "update_question": "Mettre à jour la clé d'accès d'urgence de {{user}} vers le chiffrement post-quantique ? Le type d'accès, le statut et le délai d'attente restent inchangés. {{user}} n'a rien à faire.",
-      "updated": "Le chiffrement de la clé d'accès d'urgence de {{user}} a été mis à jour"
+      "updated": "Le chiffrement de la clé d'accès d'urgence de {{user}} a été mis à jour",
+      "notice_description": "Clés d'accès d'urgence utilisant encore le chiffrement RSA : {{count}}. Vous pourrez les mettre à jour vers le chiffrement post-quantique lorsque vos contacts auront une clé post-quantique.",
+      "notice_button": "Voir les contacts d'urgence"
     }
   }
 }

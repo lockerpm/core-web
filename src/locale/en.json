@@ -1481,7 +1481,9 @@
       "recovery_in_progress": "It can't be updated while a recovery request is in progress.",
       "update_title": "Update encryption",
       "update_question": "Update the emergency access key for {{user}} to post-quantum encryption? The access type, status and wait time stay the same. {{user}} doesn't need to do anything.",
-      "updated": "The encryption of the emergency access key for {{user}} was updated"
+      "updated": "The encryption of the emergency access key for {{user}} was updated",
+      "notice_description": "Emergency access keys still using RSA encryption: {{count}}. You can update them to post-quantum encryption once your contacts have a post-quantum key.",
+      "notice_button": "View emergency contacts"
     }
   }
 }

@@ -1475,13 +1475,15 @@
     },
     "emergency_access": {
       "tag": "RSA",
-      "unsafe": "Khóa truy cập khẩn cấp của liên hệ này hiện đang sử dụng mã hóa RSA.",
-      "needs_pq_key": "Có thể cập nhật khi liên hệ có khóa hậu lượng tử.",
+      "unsafe": "Khóa truy cập khẩn cấp của người dùng này hiện đang sử dụng mã hóa RSA.",
+      "needs_pq_key": "Có thể cập nhật khi họ có khóa hậu lượng tử.",
       "can_update": "Cập nhật từ menu thao tác.",
       "recovery_in_progress": "Chưa thể cập nhật khi yêu cầu khôi phục đang được xử lý.",
       "update_title": "Cập nhật mã hóa",
       "update_question": "Bạn muốn cập nhật khóa truy cập khẩn cấp của {{user}} sang mã hóa hậu lượng tử? Loại quyền truy cập, trạng thái và thời gian chờ vẫn được giữ nguyên. {{user}} không cần thực hiện thao tác nào.",
-      "updated": "Đã cập nhật mã hóa khóa truy cập khẩn cấp cho {{user}}"
+      "updated": "Đã cập nhật mã hóa khóa truy cập khẩn cấp cho {{user}}",
+      "notice_description": "Khóa truy cập khẩn cấp vẫn đang sử dụng mã hóa RSA: {{count}}. Bạn có thể cập nhật sang mã hóa hậu lượng tử khi những người dùng này có khóa hậu lượng tử.",
+      "notice_button": "Xem truy cập khẩn cấp"
     }
   }
 }

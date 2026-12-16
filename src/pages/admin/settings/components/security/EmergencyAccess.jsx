@@ -32,7 +32,8 @@ const EmergencyAccess = (props) => {
   const [selectedItem, setSelectedItem] = useState(null);
 
   useEffect(() => {
-    if (expand) {
+    // `invite=false` opens the section without the invite form (post-quantum notice)
+    if (expand && currentPage?.query?.invite != 'false') {
       setFormVisible(true)
     }
     fetchData()

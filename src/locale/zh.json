@@ -1481,7 +1481,9 @@
       "recovery_in_progress": "復原請求處理期間無法更新。",
       "update_title": "更新加密",
       "update_question": "要將 {{user}} 的緊急存取金鑰更新為後量子加密嗎？存取類型、狀態和等待時間將保持不變。{{user}} 無須進行任何操作。",
-      "updated": "已更新 {{user}} 的緊急存取金鑰加密"
+      "updated": "已更新 {{user}} 的緊急存取金鑰加密",
+      "notice_description": "仍使用 RSA 加密的緊急存取金鑰：{{count}} 個。待您的聯絡人擁有後量子金鑰後，即可將其更新為後量子加密。",
+      "notice_button": "查看緊急聯絡人"
     }
   }
 }
