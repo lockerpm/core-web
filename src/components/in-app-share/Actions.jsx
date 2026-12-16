@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useSelector } from 'react-redux';
 import { useTranslation } from "react-i18next";
 
@@ -6,26 +6,39 @@ import {
   Space,
   Button,
   Dropdown,
+  Badge,
 } from '@lockerpm/design';
 
 import {
   EllipsisOutlined,
 } from "@ant-design/icons";
 
+import RotateShareModal from "../post-quantum/RotateShareModal";
+
 const Actions = (props) => {
   const { t } = useTranslation()
-  
+
   const {
     className = '',
     item = null,
+    needsRotate = false,
     onUpdate = () => {},
     onStopSharing = () => {},
   } = props;
 
   const locale = useSelector((state) => state.system.locale);
 
+  const [rotateVisible, setRotateVisible] = useState(false);
+
   const generalMenus = useMemo(() => {
     return [
+      {
+        key: 'update_encryption',
+        hide: !needsRotate,
+        danger: true,
+        label: t('post_quantum.shares.update_encryption'),
+        onClick: () => setRotateVisible(true)
+      },
       {
         key: 'edit',
         label: t('inventory.actions.edit'),
@@ -36,8 +49,8 @@ const Actions = (props) => {
         label: t('inventory.actions.stop_sharing'),
         onClick: () => onStopSharing(item)
       },
-    ]
-  }, [item, locale])
+    ].filter((m) => !m.hide)
+  }, [item, locale, needsRotate])
 
   return (
     <div className={className}>
@@ -46,13 +59,22 @@ const Actions = (props) => {
           menu={{ items: generalMenus }}
           trigger={['click']}
         >
-          <Button
-            type="text"
-            size="small"
-            icon={<EllipsisOutlined style={{ fontSize: 16 }}/>}
-          />
+          <Badge dot={needsRotate} offset={[-4, 4]}>
+            <Button
+              type="text"
+              size="small"
+              icon={<EllipsisOutlined style={{ fontSize: 16 }}/>}
+            />
+          </Badge>
         </Dropdown>
       </Space>
+      {
+        needsRotate && <RotateShareModal
+          visible={rotateVisible}
+          organizationId={item?.organizationId}
+          onClose={() => setRotateVisible(false)}
+        />
+      }
     </div>
   );
 }

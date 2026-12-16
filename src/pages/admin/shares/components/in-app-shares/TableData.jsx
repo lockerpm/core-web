@@ -11,6 +11,7 @@ import itemsComponents from "../../../../../components/items";
 import cipherComponents from "../../../../../components/cipher";
 import folderComponents from "../../../../../components/folder";
 import inAppShareComponents from "../../../../../components/in-app-share";
+import postQuantumComponents from "../../../../../components/post-quantum";
 
 import common from "../../../../../utils/common";
 import global from "../../../../../config/global";
@@ -18,6 +19,7 @@ import global from "../../../../../config/global";
 const TableData = (props) => {
   const { TextCopy } = itemsComponents;
   const { Actions, SharedWith } = inAppShareComponents;
+  const { ShareEncryptionStatus, ShareRsaWarning, usePqShareState } = postQuantumComponents;
   const CipherName = cipherComponents.Name;
   const FolderName = folderComponents.Name;
   const { t } = useTranslation();
@@ -34,6 +36,7 @@ const TableData = (props) => {
 
   const locale = useSelector((state) => state.system.locale);
   const myShares = useSelector((state) => state.share.myShares);
+  const pqState = usePqShareState();
 
   const columns = useMemo(() => {
     return [
@@ -50,10 +53,18 @@ const TableData = (props) => {
         key: 'name',
         align: 'left',
         width: 250,
-        render: (_, record) => isFolder ? <FolderName item={record}/> : <CipherName
-          cipher={record}
-          onClick={() => onDetail(record)}
-        />
+        render: (_, record) => {
+          const suffix = <ShareRsaWarning
+            className="ml-2"
+            organizationId={record.organizationId}
+            pqState={pqState}
+          />
+          return isFolder ? <FolderName item={record} suffix={suffix}/> : <CipherName
+            cipher={record}
+            suffix={suffix}
+            onClick={() => onDetail(record)}
+          />
+        }
       },
       {
         title: t('shares.shared_with'),
@@ -100,9 +111,14 @@ const TableData = (props) => {
             </Tag>
           }
           return <div className="flex items-center gap-2 justify-end">
+            <ShareEncryptionStatus
+              organizationId={record.organizationId}
+              pqState={pqState}
+            />
             {status}
             <Actions
               item={record}
+              needsRotate={pqState.getRsaHolders(record.organizationId).length > 0}
               onUpdate={onUpdate}
               onStopSharing={onStopSharing}
             />
@@ -110,7 +126,7 @@ const TableData = (props) => {
         }
       },
     ].filter((c) => !c.hide)
-  }, [isFolder, locale, myShares])
+  }, [isFolder, locale, myShares, pqState])
 
   return (
     <Table

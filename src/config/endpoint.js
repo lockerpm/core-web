@@ -22,6 +22,7 @@ export default {
   USERS_ME: `${FLAT_FORM}/users/me`,
   USERS_ME_VIOLATION: `${FLAT_FORM}/users/me/violation`,
   USERS_ME_BLOCK_POLICY: `${FLAT_FORM}/users/me/block_policy`,
+  USERS_ME_REVISION_DATE: `${FLAT_FORM}/users/me/revision_date`,
   USERS_EXIST: `${FLAT_FORM}/users/exist`,
   USERS_ACCESS_TOKEN: `${FLAT_FORM}/users/access_token`,
   USERS_SESSION: `${FLAT_FORM}/users/session`,
@@ -67,6 +68,7 @@ export default {
   SHARING_FOLDER: `${FLAT_FORM}/sharing/:organization_id/folders/:folder_id`,
   SHARING_FOLDER_ITEMS: `${FLAT_FORM}/sharing/:organization_id/folders/:folder_id/items`,
   SHARING_FOLDER_DELETE: `${FLAT_FORM}/sharing/:organization_id/folders/:folder_id/delete`,
+  SHARING_ROTATE_KEY: `${FLAT_FORM}/sharing/:organization_id/rotate_key`,
 
   QUICK_SHARES: `${FLAT_FORM}/quick_shares`,
   QUICK_SHARE: `${FLAT_FORM}/quick_shares/:id`,
@@ -98,6 +100,7 @@ export default {
   EMERGENCY_ACCESS: `${FLAT_FORM}/emergency_access/:contact_id`,
   EMERGENCY_ACCESS_ACCEPT: `${FLAT_FORM}/emergency_access/:contact_id/accept`,
   EMERGENCY_ACCESS_PUBLIC_KEY: `${FLAT_FORM}/emergency_access/:contact_id/public_key`,
+  EMERGENCY_ACCESS_KEY: `${FLAT_FORM}/emergency_access/:contact_id/key`,
   EMERGENCY_ACCESS_CONFIRM: `${FLAT_FORM}/emergency_access/:contact_id/confirm`,
   EMERGENCY_ACCESS_INITIATE: `${FLAT_FORM}/emergency_access/:contact_id/initiate`,
   EMERGENCY_ACCESS_APPROVE: `${FLAT_FORM}/emergency_access/:contact_id/approve`,

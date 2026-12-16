@@ -9,10 +9,7 @@ import storeActions from "../../store/actions";
 
 import { AsymmetricKeyType } from "../../core-js/src/enums/asymmetricKeyType";
 
-// Prod test gate for post-quantum keys until there is a feature flag: only accounts with
-// exactly this kdf_version create a key pair. Never `>=`: real KDF versions continue from 3.
-// See core-js/docs/post-quantum/README.md#testing-on-prod
-const PQ_KEY_TEST_KDF_VERSION = 2;
+import pq from "./pq";
 
 // Creates and uploads the user's post-quantum key pair if they don't have one yet.
 // Call after unlock and sync, so a key already on the server is loaded first.
@@ -20,7 +17,7 @@ const PQ_KEY_TEST_KDF_VERSION = 2;
 const ensurePqKeyPair = async () => {
   try {
     const kdfVersion = await global.jsCore.userService.getKdfVersion();
-    if (kdfVersion !== PQ_KEY_TEST_KDF_VERSION) {
+    if (kdfVersion !== pq.PQ_KEY_TEST_KDF_VERSION) {
       return;
     }
     const masterPasswordHash = await global.jsCore.cryptoService.getKeyHash();

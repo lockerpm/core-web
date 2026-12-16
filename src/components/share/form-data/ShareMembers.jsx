@@ -18,11 +18,14 @@ import {
   CloseOutlined
 } from '@ant-design/icons';
 
+import NoPqKeyChoice from '../../post-quantum/NoPqKeyChoice';
+
 import enterpriseServices from '../../../services/enterprise';
 import sharingServices from '../../../services/sharing';
 
 import global from '../../../config/global';
 import common from '../../../utils/common';
+import pq from '../../../utils/common/pq';
 import { CipherType } from '../../../core-js/src/enums';
 
 function ShareMembers(props) {
@@ -243,11 +246,38 @@ function ShareMembers(props) {
     }
   }
 
+  // Post-quantum phase 4: a member without a PQ key would get an RSA copy.
+  // "Don't share" keeps them pending; "clone" shares a copy with them and removes them here.
+  // Returns true when the member should be confirmed now.
+  const resolveConfirmChoice = async (item, response) => {
+    if (response?.pq_public_key || !response?.public_key || !(await pq.isPqWarningEnabled())) {
+      return true
+    }
+    const choice = await NoPqKeyChoice.ask({
+      t,
+      emails: [item.email],
+      mode: NoPqKeyChoice.MODES.CONFIRM
+    })
+    if (choice === pq.NO_PQ_CHOICES.RSA) {
+      return true
+    }
+    if (choice === pq.NO_PQ_CHOICES.CLONE) {
+      await pq.cloneShareAndShare(cipherOrFolder.organizationId, [{ email: item.email, member: item }])
+      global.pushSuccess(t('post_quantum.no_pq_key.clone_shared'))
+      await handleStopSharing(item)
+    }
+    return false
+  }
+
   const handleConfirmMember = async (item) => {
     setCallingAPI(true)
     let key = null
     try {
       const response = await sharingServices.get_public_key({ email: item.email })
+      if (!(await resolveConfirmChoice(item, response))) {
+        setCallingAPI(false)
+        return
+      }
       key = await common.clientGenerateMemberKey(response, orgKey)
     } catch (error) {
       global.pushError(error)

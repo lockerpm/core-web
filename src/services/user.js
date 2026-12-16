@@ -26,6 +26,13 @@ async function users_me_block_policy() {
   })
 }
 
+async function users_me_revision_date() {
+  return request({
+    url: global.endpoint.USERS_ME_REVISION_DATE,
+    method: 'get',
+  })
+}
+
 async function update_users_me(data = {}) {
   return request({
     url: global.endpoint.USERS_ME,
@@ -368,6 +375,7 @@ export default {
   users_me_pq_keys,
   users_me_violation,
   users_me_block_policy,
+  users_me_revision_date,
   update_users_me,
   users_me_devices,
   remove_device,

@@ -151,7 +151,7 @@
     "continue": "繼續",
     "new_item": "新物品",
     "new_folder": "新建資料夾",
-    "new_share": "新股",
+    "new_share": "新共享",
     "new_enterprise": "新公司",
     "share": "分享",
     "view": "檢視",
@@ -358,7 +358,7 @@
     "security": "安全性",
     "notifications": "通知",
     "shared_with_me": "跟我分享",
-    "my_shared_items": "我的股票",
+    "my_shared_items": "我的分享",
     "enterprise": "企業儀表板",
     "enterprises": "公司",
     "email_settings": "電子郵件設定",
@@ -979,11 +979,11 @@
         },
         "step2": {
           "title": "記下以下鍵",
-          "description": "將此組金鑰 <strong>{key}</strong> 手寫到紙上並保管好。若您遺失或換新了裝置，將會需要這組金鑰。"
+          "description": "將此組金鑰 <key>{{key}}</key> 手寫到紙上並保管好。若您遺失或換新了裝置，將會需要這組金鑰。"
         },
         "step3": {
           "title": "前往 Locker 密碼管理器應用程式中的 OTP 選項卡",
-          "description": "在手機或電腦上開啟 <strong>Locker Password Manager</strong> 應用程式，前往「一次性密碼」（OTP）頁面，並使用手機掃描下方的 QRCode。"
+          "description": "在手機或電腦上開啟 Locker Password Manager 應用程式，前往「一次性密碼」（OTP）頁面，並使用手機掃描下方的 QRCode。"
         },
         "step4": {
           "title": "請輸入驗證碼",
@@ -1411,6 +1411,77 @@
       "large": "檔案太大！最大為 50MB。",
       "limited": "您已超出 1GB 的儲存限制。請刪除不必要的檔案以釋放空間。",
       "token_expired": "下載連結已過期。請重新載入頁面後再試一次。"
+    }
+  },
+  "post_quantum": {
+    "no_pq_key": {
+      "title": "部分成員尚未支援後量子加密",
+      "description": "這些成員目前使用 RSA 加密接收分享：",
+      "skip": "暫不分享",
+      "skip_description_share": "其他成員已加入。尚未就緒的成員暫時不會加入。待他們擁有後量子金鑰後，您可以再次與他們分享。",
+      "skip_description_share_group": "其他成員已加入。尚未就緒的成員暫時不會加入；其中的群組成員會在「我的分享」中繼續等待，直到擁有後量子金鑰。",
+      "skip_description_confirm": "他們仍在等待加入。待他們擁有後量子金鑰後，您即可確認。",
+      "skip_description_notification": "其他成員已加入。待這些成員擁有後量子金鑰後，您仍可從通知中加入他們。",
+      "clone": "分享副本",
+      "clone_description_share": "其他成員會收到原始項目。不含附件的副本會另外分享給這些成員。之後對原始項目的編輯不會影響副本。",
+      "clone_description_confirm": "不含附件的副本會另外分享給他們，並將他們從原始項目中移除，因此之後的編輯不會影響副本。",
+      "clone_description_notification": "其他成員已加入。不含附件的副本會另外分享給每位成員。之後對原始項目的編輯不會影響副本。",
+      "rsa": "使用 RSA 分享",
+      "rsa_description": "接收者將使用 RSA 金鑰副本存取項目。待他們擁有對應的金鑰，或將他們從分享中移除後，您即可更新為後量子加密。",
+      "dismiss": "稍後",
+      "dismiss_description": "關閉通知，不加入這些成員。",
+      "clone_shared": "已將副本分享給尚未擁有後量子金鑰的成員"
+    },
+    "notification": {
+      "waiting": "正在等待後量子金鑰：{{emails}}"
+    },
+    "notice": {
+      "description": "{{count}} 個分享仍使用 RSA 加密。您可以將其更新為後量子加密。",
+      "button": "查看分享"
+    },
+    "shares": {
+      "update_encryption": "更新加密",
+      "rsa_holders": "使用 RSA 金鑰的帳戶：",
+      "you": "您",
+      "use_actions_menu": "開啟動作選單 並選擇「更新加密」。",
+      "waiting": "{{count}} 位成員正在等待後量子金鑰",
+      "waiting_tooltip": "這些群組成員尚未擁有後量子金鑰，因此尚未加入分享。點擊以加入已就緒的成員：",
+      "waiting_added": "已加入 {{count}} 位群組成員",
+      "waiting_title": "正在等待後量子金鑰",
+      "still_waiting": "這些群組成員尚未擁有後量子金鑰：{{emails}}"
+    },
+    "rotate": {
+      "title": "更新加密",
+      "description": "系統將為此分享建立新金鑰，每位成員都會收到一份後量子金鑰副本。存取權限保持不變，成員無須再次接受分享。",
+      "unready_description": "以下成員尚未擁有後量子金鑰。您可以取消並稍後再試，或將他們從分享中移除以繼續：",
+      "group_note": "群組只能整個移除。",
+      "button": "更新加密",
+      "remove_and_update": "移除並更新",
+      "success": "已更新分享的加密"
+    },
+    "bulk": {
+      "title": "更新分享的加密",
+      "description": "每個選取的分享都會取得新金鑰，其成員會收到一份後量子金鑰副本。分享會逐一更新。",
+      "select_all": "全選",
+      "unready_question": "對於仍有成員尚未擁有後量子金鑰的分享：",
+      "mode_ready_only": "僅更新已就緒的分享",
+      "mode_remove": "仍要更新，並移除尚未就緒的成員",
+      "mode_stop": "取消更新，不做任何變更",
+      "stopped": "已取消更新。由於部分分享仍有尚未就緒的成員，因此未做任何變更。",
+      "updated": "已更新的分享：{{count}}",
+      "skipped": "因部分成員尚未就緒而未更新的分享：",
+      "failed": "無法更新：",
+      "retry_failed": "重試未更新的分享"
+    },
+    "emergency_access": {
+      "tag": "RSA",
+      "unsafe": "此聯絡人的緊急存取金鑰目前使用 RSA 加密。",
+      "needs_pq_key": "待聯絡人擁有後量子金鑰後即可更新。",
+      "can_update": "請從動作選單更新。",
+      "recovery_in_progress": "復原請求處理期間無法更新。",
+      "update_title": "更新加密",
+      "update_question": "要將 {{user}} 的緊急存取金鑰更新為後量子加密嗎？存取類型、狀態和等待時間將保持不變。{{user}} 無須進行任何操作。",
+      "updated": "已更新 {{user}} 的緊急存取金鑰加密"
     }
   }
 }

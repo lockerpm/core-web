@@ -7,11 +7,14 @@ import {
   Button,
 } from '@lockerpm/design';
 
+import NoPqKeyChoice from '../../post-quantum/NoPqKeyChoice';
+
 import sharingServices from '../../../services/sharing';
 import quickShareServices from '../../../services/quick-share';
 
 import global from '../../../config/global';
 import common from '../../../utils/common';
+import pq from '../../../utils/common/pq';
 
 function Footer(props) {
   const {
@@ -36,15 +39,69 @@ function Footer(props) {
   const { t } = useTranslation()
   const allCiphers = useSelector((state) => state.cipher.allCiphers)
 
+  // Post-quantum phase 4: people who would get an RSA copy are asked about first.
+  // Returns the members and groups to send, and who gets a clone; null when cancelled.
+  const resolveRecipients = async () => {
+    const all = { members: newMembers, groups: newGroups, clonePeople: [] }
+    if (!(await pq.isPqWarningEnabled())) {
+      return all
+    }
+    const people = pq.getRsaRecipients(newMembers, newGroups)
+    if (!people.length) {
+      return all
+    }
+    const choice = await NoPqKeyChoice.ask({
+      t,
+      emails: people.map((p) => p.email),
+      mode: NoPqKeyChoice.MODES.SHARE,
+      hasGroups: people.some((p) => p.groupId)
+    })
+    if (!choice) {
+      return null
+    }
+    if (choice === pq.NO_PQ_CHOICES.RSA) {
+      return all
+    }
+    const clonePeople = choice === pq.NO_PQ_CHOICES.CLONE
+      ? people.filter((p, index) => people.findIndex((q) => q.email === p.email) === index)
+      : []
+    return { ...pq.withoutRsaRecipients(newMembers, newGroups), clonePeople }
+  }
+
+  const hasRecipients = (recipients) => {
+    return recipients.members.length > 0 || recipients.groups.length > 0
+  }
+
+  const shareClones = async (clonePeople, share) => {
+    if (!clonePeople.length) {
+      return
+    }
+    try {
+      await share()
+      global.pushSuccess(t('post_quantum.no_pq_key.clone_shared'))
+    } catch (error) {
+      global.pushError(error)
+    }
+  }
+
   const handleShare = async () => {
     form.validateFields().then(async (values) => {
-      setCallingAPI(true);
       if (values.cipherId) {
+        setCallingAPI(true);
         await quickShare(values);
-      } else if (!values.items) {
-        await shareFolder()
+        setCallingAPI(false);
+        return
+      }
+      setCallingAPI(true);
+      const recipients = await resolveRecipients()
+      if (!recipients) {
+        setCallingAPI(false);
+        return
+      }
+      if (!values.items) {
+        await shareFolder(recipients)
       } else {
-        await shareCiphers(values)
+        await shareCiphers(values, recipients)
       }
       setCallingAPI(false);
     })
@@ -53,18 +110,31 @@ function Footer(props) {
   const handleSave = async () => {
     form.validateFields().then(async () => {
       setCallingAPI(true);
+      const recipients = await resolveRecipients()
+      if (!recipients) {
+        setCallingAPI(false);
+        return
+      }
       if (originCipher) {
-        await shareCipher()
+        await shareCipher(recipients)
       } else {
-        await shareFolder()
+        await shareFolder(recipients)
       }
       setCallingAPI(false);
       onClose();
     })
   }
 
-  const shareCiphers = async (values) => {
+  const shareCiphers = async (values, recipients) => {
     const selectedCiphers = allCiphers.filter((c) => values.items.includes(c.id));
+    const cloneAll = () => Promise.all(
+      selectedCiphers.map((c) => pq.cloneCipherAndShare(c, recipients.clonePeople))
+    )
+    if (!hasRecipients(recipients)) {
+      await shareClones(recipients.clonePeople, cloneAll)
+      onClose();
+      return
+    }
     const sharedCiphers = await Promise.all(selectedCiphers.map(async (c) => {
       let _orgKey = orgKey
       if (c.organizationId) {
@@ -76,22 +146,29 @@ function Footer(props) {
       })
       return {
         cipher: { id: c.id, ...data },
-        members: newMembers,
-        groups: newGroups
+        members: recipients.members,
+        groups: recipients.groups
       }
     }))
     await sharingServices.sharing_multiple({
       sharing_key: sharingKey,
       ciphers: sharedCiphers
-    }).then(() => {
+    }).then(async () => {
       global.pushSuccess(t('notification.success.sharing.share_items_success'))
+      await shareClones(recipients.clonePeople, cloneAll)
       onClose();
     }).catch((error) => {
       global.pushError(error)
     })
   }
 
-  const shareCipher = async () => {
+  const shareCipher = async (recipients) => {
+    const cloneOne = () => pq.cloneCipherAndShare(originCipher, recipients.clonePeople)
+    if (!hasRecipients(recipients)) {
+      await shareClones(recipients.clonePeople, cloneOne)
+      onClose();
+      return
+    }
     const { data } = await common.getEncCipherForRequest(originCipher, {
       noCheck: true,
       encKey: orgKey
@@ -99,18 +176,29 @@ function Footer(props) {
     await sharingServices.share({
       sharing_key: sharingKey,
       cipher: { id: originCipher.id, ...data },
-      members: newMembers,
-      groups: newGroups
-    }).then(() => {
+      members: recipients.members,
+      groups: recipients.groups
+    }).then(async () => {
       common.getMyShares();
       global.pushSuccess(t('notification.success.sharing.update_share_success'))
+      await shareClones(recipients.clonePeople, cloneOne)
       onClose();
     }).catch((error) => {
       global.pushError(error)
     })
   }
 
-  const shareFolder = async () => {
+  const shareFolder = async (recipients) => {
+    const cloneFolder = () => pq.cloneFolderAndShare(
+      originCollection,
+      collectionCiphers,
+      recipients.clonePeople
+    )
+    if (!hasRecipients(recipients)) {
+      await shareClones(recipients.clonePeople, cloneFolder)
+      onClose();
+      return
+    }
     const collection = await global.jsCore.cryptoService.encrypt(
       originCollection.name,
       orgKey
@@ -135,19 +223,21 @@ function Footer(props) {
         name: collectionName,
         ciphers
       },
-      members: newMembers
+      members: recipients.members
     }
     if (originCollection?.organizationId) {
-      await sharingServices.add_sharing_members(originCollection.organizationId, payload).then(() => {
+      await sharingServices.add_sharing_members(originCollection.organizationId, payload).then(async () => {
         common.getMyShares();
         global.pushSuccess(t('notification.success.sharing.share_folder_success'))
+        await shareClones(recipients.clonePeople, cloneFolder)
         onClose();        
       }).catch((error) => {
         global.pushError(error)
       })
     } else {
-      await sharingServices.update_sharing(payload).then(() => {
+      await sharingServices.update_sharing(payload).then(async () => {
         global.pushSuccess(t('notification.success.sharing.share_folder_success'))
+        await shareClones(recipients.clonePeople, cloneFolder)
         onClose();
       }).catch((error) => {
         global.pushError(error)

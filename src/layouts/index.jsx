@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react"
+import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useDispatch, useSelector } from "react-redux"
-import useWebSocket from "react-use-websocket"
+import useWebSocket, { ReadyState } from "react-use-websocket"
 import { useLocation } from "react-router-dom"
 import {
   Layout,
@@ -18,6 +18,8 @@ import commonComponents from "../components/common"
 
 import authServices from "../services/auth"
 import enterpriseServices from "../services/enterprise"
+import userServices from "../services/user"
+import commonServices from "../services/common"
 
 import storeActions from "../store/actions"
 
@@ -25,6 +27,8 @@ import global from "../config/global"
 import common from "../utils/common"
 
 import "./css/index.scss"
+
+const SYNC_POLLING_INTERVAL = 5000
 
 function AdminLayout(props) {
   const { PageContent } = layoutComponents;
@@ -54,10 +58,48 @@ function AdminLayout(props) {
   const [isLocked, setIsLocked] = useState(false)
   const [accessToken, setAccessToken] = useState(null)
 
-  const { lastMessage } = useWebSocket(accessToken ? `${global.endpoint.WS_SYNC}?token=${accessToken}` : null, {
+  const { lastMessage, readyState } = useWebSocket(accessToken ? `${global.endpoint.WS_SYNC}?token=${accessToken}` : null, {
     shouldReconnect: () => true,
     reconnectInterval: 5000
   })
+  const isSocketOpen = readyState === ReadyState.OPEN
+
+  // Polling fallback while the sync socket is down (e.g. on staging, where Cloudflare Access
+  // blocks the socket because browsers cannot add the CF-Access headers to it). The revision
+  // date request goes through axios, which sends those headers.
+  const lastRevisionDate = useRef(null)
+  useEffect(() => {
+    if (!accessToken || isSocketOpen) {
+      return
+    }
+    let isPolling = false
+    const checkRevisionDate = async () => {
+      if (isPolling) return
+      isPolling = true
+      try {
+        const res = await userServices.users_me_revision_date()
+        const revisionDate = res?.revision_date
+        if (revisionDate != null) {
+          // The first check only sets the baseline to compare later checks against.
+          if (lastRevisionDate.current != null && revisionDate > lastRevisionDate.current) {
+            await commonServices.sync_data()
+          }
+          lastRevisionDate.current = revisionDate
+        }
+      } catch (error) {
+        // Try again on the next tick.
+      } finally {
+        isPolling = false
+      }
+    }
+    checkRevisionDate()
+    const interval = setInterval(checkRevisionDate, SYNC_POLLING_INTERVAL)
+    return () => {
+      clearInterval(interval)
+      // The socket is back: start over from a fresh baseline next time it drops.
+      lastRevisionDate.current = null
+    }
+  }, [accessToken, isSocketOpen])
 
   useEffect(() => {
     common.getAccessToken().then((res) => {

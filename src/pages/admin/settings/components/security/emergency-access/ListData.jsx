@@ -20,7 +20,7 @@ import common from "../../../../../../utils/common";
 import global from "../../../../../../config/global";
 
 const ListData = (props) => {
-  const { Actions } = emergencyAccessComponents;
+  const { Actions, EncryptionTag } = emergencyAccessComponents;
   const { t } = useTranslation();
 
   const {
@@ -47,6 +47,9 @@ const ListData = (props) => {
               <Tag color={status?.color}>
                 {t(status?.label)}
               </Tag>
+              {
+                isTrusted && <EncryptionTag contact={record}/>
+              }
               {
                 status.value === global.constants.STATUS.RECOVERY_INITIATED && <Tooltip
                   title={

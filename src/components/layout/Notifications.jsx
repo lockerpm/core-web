@@ -9,14 +9,22 @@ import {
 } from '@lockerpm/design';
 
 import itemsComponents from '../items';
+import NoPqKeyChoice from '../post-quantum/NoPqKeyChoice';
 
 import notificationServices from "../../services/notification";
 import sharingServices from '../../services/sharing';
 
 import global from '../../config/global';
 import common from '../../utils/common';
+import pq from '../../utils/common/pq';
 
 let interval = null;
+
+// Emails of a new group member notification still waiting for a PQ key ("don't share")
+const getWaitingEmails = (notification) => {
+  const { emails = [], added_emails: addedEmails = [] } = notification.metadata || {}
+  return addedEmails.length > 0 ? emails.filter((e) => !addedEmails.includes(e)) : []
+}
 
 function Notifications() {
   const { ImageIcon, NotifyButton } = itemsComponents;
@@ -123,6 +131,14 @@ function Notifications() {
                 {common.timeFromNow(n.publish_time)}
               </small>
               {
+                n.type === global.constants.NOTIFICATION_TYPE.MEMBER_TO_GROUP_SHARE
+                  && !n.metadata?.clicked
+                  && getWaitingEmails(n).length > 0
+                  && <p className='text-xs text-warning'>
+                  {t('post_quantum.notification.waiting', { emails: getWaitingEmails(n).join(', ') })}
+                </p>
+              }
+              {
                 n.type === global.constants.NOTIFICATION_TYPE.MEMBER_TO_GROUP_SHARE && <Button
                   size="small"
                   type="primary"
@@ -183,15 +199,9 @@ function Notifications() {
         global.navigate(global.keys.SETTINGS_SECURITY, {}, { emergency_access: true })
         break;
       case global.constants.NOTIFICATION_TYPE.MEMBER_TO_GROUP_SHARE:
-        const { group_id, sharing_id, emails, clicked } = notification.metadata
-        if (!clicked) {
+        if (!notification.metadata?.clicked) {
           setCallingAPI(true)
-          await shareKeyToNewMember(
-            notification.id,
-            sharing_id,
-            group_id,
-            emails
-          )
+          await shareKeyToNewMember(notification)
           setCallingAPI(false)
         }
         break;
@@ -224,7 +234,18 @@ function Notifications() {
     })
   }
 
-  const shareKeyToNewMember = async (notificationId, sharingId, groupId, emails) => {
+  // Post-quantum phase 4: new group members without a PQ key open the shared dialog.
+  // "Don't share" adds the others and keeps the notification open (`clicked: false`) with the
+  // emails added so far in `added_emails`; clicking again checks the rest again.
+  // The whole metadata is sent back, in case the endpoint replaces it rather than merging.
+  const shareKeyToNewMember = async (notification) => {
+    const metadata = notification.metadata || {}
+    const {
+      sharing_id: sharingId,
+      group_id: groupId,
+      emails = [],
+      added_emails: addedEmails = []
+    } = metadata
     try {
       const orgKey = await global.jsCore.cryptoService.getOrgKey(sharingId)
       if (!orgKey) {
@@ -233,19 +254,59 @@ function Notifications() {
         })
         return
       }
-      const members = await Promise.all(
-        emails.map(async email => {
-          const response = await sharingServices.get_public_key({ email })
-          const key = await common.clientGenerateMemberKey(response, orgKey)
-          return {
-            username: email,
-            key
-          }
+      const pending = emails.filter((email) => !addedEmails.includes(email))
+      const publicKeys = await pq.getPublicKeys(pending)
+      const rsaEmails = (await pq.isPqWarningEnabled())
+        ? pending.filter((email) => publicKeys[email]?.public_key && !publicKeys[email]?.pq_public_key)
+        : []
+
+      let choice = pq.NO_PQ_CHOICES.RSA
+      if (rsaEmails.length > 0) {
+        choice = await NoPqKeyChoice.ask({
+          t,
+          emails: rsaEmails,
+          mode: NoPqKeyChoice.MODES.NOTIFICATION
         })
-      )
-      await sharingServices.add_sharing_group(sharingId, groupId, { members })
-      await markAsRead(notificationId, { clicked: true })
-      global.pushSuccess(t('notification.success.sharing.shared_to_new_member'))
+        if (!choice) {
+          return
+        }
+      }
+      if (choice === pq.NO_PQ_CHOICES.DISMISS) {
+        await markAsRead(notification.id, { ...metadata, clicked: true })
+        return
+      }
+
+      const toAdd = choice === pq.NO_PQ_CHOICES.RSA
+        ? pending
+        : pending.filter((email) => !rsaEmails.includes(email))
+      if (toAdd.length > 0) {
+        const members = await Promise.all(
+          toAdd.map(async email => ({
+            username: email,
+            key: await common.clientGenerateMemberKey(publicKeys[email], orgKey)
+          }))
+        )
+        await sharingServices.add_sharing_group(sharingId, groupId, { members })
+      }
+      if (choice === pq.NO_PQ_CHOICES.CLONE) {
+        // Each of them individually, not the group: the rest of the group would get a duplicate
+        await pq.cloneShareAndShare(sharingId, rsaEmails.map((email) => ({ email })))
+      }
+
+      const added = [...addedEmails, ...toAdd]
+      const clicked = choice !== pq.NO_PQ_CHOICES.SKIP || emails.every((email) => added.includes(email))
+      await markAsRead(notification.id, {
+        ...metadata,
+        clicked,
+        added_emails: added
+      })
+      if (toAdd.length > 0) {
+        global.pushSuccess(t('notification.success.sharing.shared_to_new_member'))
+      }
+      if (choice === pq.NO_PQ_CHOICES.CLONE) {
+        global.pushSuccess(t('post_quantum.no_pq_key.clone_shared'))
+      }
+      common.getMyShares()
     } catch (error) {
       global.pushError(error)
     }

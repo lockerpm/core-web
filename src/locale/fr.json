@@ -733,9 +733,9 @@
       "secret_key": "Clé secrète ou chemin d’accès",
       "select_otp": "Sélectionner une clé OTP",
       "passkey": "Clé d'accès",
-      "sites web": {
-        "titre": "Adresses de sites web",
-        "nouveau": "Nouvelle adresse"
+      "websites": {
+        "title": "Adresses de sites web",
+        "new": "Nouvelle adresse"
       }
     },
     "card": {
@@ -1387,7 +1387,7 @@
     "log_in_with_2fa": {
       "title": "Se connecter avec 2FA",
       "description": "Utilisez l’authentification à deux facteurs (2FA) pour vous connecter à Locker pour la première fois sur de nouveaux appareils.",
-      "note": "{target} sont requis pour utiliser l’authentification à deux facteurs (2FA) pour se connecter à Locker pour la première fois sur de nouveaux appareils."
+      "note": "{{target}} : l’authentification à deux facteurs (2FA) est requise pour se connecter à Locker pour la première fois sur de nouveaux appareils."
     }
   },
   "policies_violated": {
@@ -1411,6 +1411,77 @@
       "large": "Le fichier est trop volumineux! La taille maximale est de 50 Mo.",
       "limited": "Vous avez dépassé la limite de stockage de 1Go. Veuillez supprimer les fichiers inutiles pour libérer de l'espace.",
       "token_expired": "Le lien de téléchargement a expiré. Veuillez recharger la page et réessayer."
+    }
+  },
+  "post_quantum": {
+    "no_pq_key": {
+      "title": "Certains membres ne prennent pas encore en charge le chiffrement post-quantique",
+      "description": "Ces membres utilisent actuellement le chiffrement RSA pour recevoir les partages :",
+      "skip": "Ne pas partager pour l'instant",
+      "skip_description_share": "Les autres membres ont été ajoutés. Les membres qui ne sont pas encore prêts ne seront pas ajoutés pour l'instant. Vous pourrez partager à nouveau avec eux lorsqu'ils auront une clé post-quantique.",
+      "skip_description_share_group": "Les autres membres ont été ajoutés. Les membres qui ne sont pas encore prêts ne seront pas ajoutés pour l'instant ; les membres de groupe parmi eux resteront en attente dans Mes partages jusqu'à ce qu'ils aient une clé post-quantique.",
+      "skip_description_confirm": "Ils sont toujours en attente d'ajout. Vous pourrez les confirmer lorsqu'ils auront une clé post-quantique.",
+      "skip_description_notification": "Les autres membres ont été ajoutés. Vous pourrez encore ajouter ces membres depuis la notification lorsqu'ils auront une clé post-quantique.",
+      "clone": "Partager une copie",
+      "clone_description_share": "Les autres membres reçoivent l'élément d'origine. Une copie sans pièces jointes est partagée séparément avec ces membres. Les modifications ultérieures de l'original n'affecteront pas la copie.",
+      "clone_description_confirm": "Une copie sans pièces jointes est partagée séparément avec eux. Ils sont retirés de l'élément d'origine, donc les modifications ultérieures n'affecteront pas la copie.",
+      "clone_description_notification": "Les autres membres ont été ajoutés. Une copie sans pièces jointes est partagée séparément avec chacun de ces membres. Les modifications ultérieures de l'original n'affecteront pas la copie.",
+      "rsa": "Partager avec RSA",
+      "rsa_description": "Les destinataires utiliseront une copie RSA de la clé pour accéder à l'élément. Vous pourrez passer au chiffrement post-quantique lorsqu'ils auront une clé correspondante, ou après les avoir retirés du partage.",
+      "dismiss": "Plus tard",
+      "dismiss_description": "Fermer la notification sans ajouter ces membres.",
+      "clone_shared": "Une copie a été partagée avec les membres qui n'ont pas encore de clé post-quantique"
+    },
+    "notification": {
+      "waiting": "En attente d'une clé post-quantique : {{emails}}"
+    },
+    "notice": {
+      "description": "{{count}} partages utilisent encore le chiffrement RSA. Vous pouvez les mettre à jour vers le chiffrement post-quantique.",
+      "button": "Voir les partages"
+    },
+    "shares": {
+      "update_encryption": "Mettre à jour le chiffrement",
+      "rsa_holders": "Comptes utilisant une clé RSA :",
+      "you": "Vous",
+      "use_actions_menu": "Ouvrez le menu des actions et choisissez Mettre à jour le chiffrement.",
+      "waiting": "{{count}} membres en attente d'une clé post-quantique",
+      "waiting_tooltip": "Ces membres du groupe n'ont pas encore de clé post-quantique et n'ont donc pas été ajoutés au partage. Cliquez pour ajouter ceux qui sont prêts :",
+      "waiting_added": "{{count}} membres du groupe ont été ajoutés",
+      "waiting_title": "En attente d'une clé post-quantique",
+      "still_waiting": "Ces membres du groupe n'ont pas encore de clé post-quantique : {{emails}}"
+    },
+    "rotate": {
+      "title": "Mettre à jour le chiffrement",
+      "description": "Une nouvelle clé sera créée pour ce partage, et chaque membre en recevra une copie post-quantique. L'accès reste inchangé et les membres n'ont pas besoin d'accepter à nouveau le partage.",
+      "unready_description": "Ces membres n'ont pas encore de clé post-quantique. Vous pouvez annuler et réessayer plus tard, ou les retirer du partage pour continuer :",
+      "group_note": "Un groupe ne peut être retiré qu'en entier.",
+      "button": "Mettre à jour le chiffrement",
+      "remove_and_update": "Retirer et mettre à jour",
+      "success": "Le chiffrement du partage a été mis à jour"
+    },
+    "bulk": {
+      "title": "Mettre à jour le chiffrement des partages",
+      "description": "Chaque partage sélectionné reçoit une nouvelle clé, et ses membres en reçoivent une copie post-quantique. Les partages sont mis à jour un par un.",
+      "select_all": "Tout sélectionner",
+      "unready_question": "Pour les partages dont certains membres n'ont pas encore de clé post-quantique :",
+      "mode_ready_only": "Mettre à jour uniquement les partages prêts",
+      "mode_remove": "Les mettre à jour quand même et retirer les membres qui ne sont pas prêts",
+      "mode_stop": "Annuler la mise à jour sans rien modifier",
+      "stopped": "Mise à jour annulée. Rien n'a été modifié, car certains partages ont encore des membres qui ne sont pas prêts.",
+      "updated": "Partages mis à jour : {{count}}",
+      "skipped": "Partages non mis à jour, car certains membres ne sont pas encore prêts :",
+      "failed": "Échec de la mise à jour :",
+      "retry_failed": "Réessayer les partages non mis à jour"
+    },
+    "emergency_access": {
+      "tag": "RSA",
+      "unsafe": "La clé d'accès d'urgence de ce contact utilise actuellement le chiffrement RSA.",
+      "needs_pq_key": "Vous pourrez la mettre à jour lorsque le contact aura une clé post-quantique.",
+      "can_update": "Mettez-la à jour depuis le menu des actions.",
+      "recovery_in_progress": "Elle ne peut pas être mise à jour pendant qu'une demande de récupération est en cours.",
+      "update_title": "Mettre à jour le chiffrement",
+      "update_question": "Mettre à jour la clé d'accès d'urgence de {{user}} vers le chiffrement post-quantique ? Le type d'accès, le statut et le délai d'attente restent inchangés. {{user}} n'a rien à faire.",
+      "updated": "Le chiffrement de la clé d'accès d'urgence de {{user}} a été mis à jour"
     }
   }
 }

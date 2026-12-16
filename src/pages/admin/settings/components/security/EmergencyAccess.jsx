@@ -10,6 +10,7 @@ import emergencyAccessServices from "../../../../../services/emergency-access";
 
 import global from "../../../../../config/global";
 import common from "../../../../../utils/common";
+import pq from "../../../../../utils/common/pq";
 
 const EmergencyAccess = (props) => {
   const { EAHeader, TableData, ListData } = securityEAComponents;
@@ -61,8 +62,10 @@ const EmergencyAccess = (props) => {
   }
 
   const fetchTrusted = async () => {
-    await emergencyAccessServices.list_trusted().then(res => {
+    await emergencyAccessServices.list_trusted().then(async res => {
       setListTrusted(res)
+      // Post-quantum phase 4: mark contacts whose key is still RSA
+      setListTrusted(await pq.annotateTrustedContacts(res))
     }).catch(() => {
       setListTrusted([])
     })
