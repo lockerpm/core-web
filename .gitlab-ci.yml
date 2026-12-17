@@ -11,8 +11,8 @@ build_staging:
   stage: build
   script:
     - cystack-deployer
-  tags:
-    - cs_newgen
+  # Staging builds and runs on util01.han (deployer non_k8s).
+  tags: [staging, shell]
   only:
     - dev
     - tags
@@ -23,8 +23,8 @@ deploy_staging:
   stage: deploy
   script:
     - cystack-deployer
-  tags:
-    - cs_newgen
+  # Staging builds and runs on util01.han (deployer non_k8s).
+  tags: [staging, shell]
   only:
     - dev
     - tags
