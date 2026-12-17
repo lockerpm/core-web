@@ -1,6 +1,7 @@
 import global from '../config/global'
 import storeActions from '../store/actions'
 import common from '../utils/common'
+import shareWrite from '../utils/common/shareWrite'
 
 import userServices from './user'
 import authServices from './auth'
@@ -202,19 +203,29 @@ async function reset_service() {
   }
 }
 
+// The item leaves the share, so it is encrypted with the personal key. The server still checks
+// the share's key_id (top level of the body) on a rotated share: a stale device syncs and retries.
 async function remove_from_collection(cipher) {
-  const personalKey = await global.jsCore.cryptoService.getEncKey()
-  if (cipher.collectionIds?.length) {
+  if (!cipher.collectionIds?.length) {
+    return
+  }
+  await shareWrite.sendToShare(async () => {
+    const personalKey = await global.jsCore.cryptoService.getEncKey()
+    const orgKey = await global.jsCore.cryptoService.getOrgKey(cipher.organizationId)
     const { data } = await common.getEncCipherForRequest(cipher, {
       noCheck: true,
       encKey: personalKey
     })
-    await sharingServices.update_sharing_folder_items(
+    const payload = { cipher: { ...data, id: cipher.id } }
+    if (orgKey) {
+      payload.key_id = await global.jsCore.cryptoService.getShareKeyId(orgKey)
+    }
+    return await sharingServices.update_sharing_folder_items(
       cipher.organizationId,
       cipher.collectionIds[0],
-      { cipher: { ...data, id: cipher.id }}
+      payload
     )
-  }
+  })
 }
 
 async function before_delete_ciphers(ciphers) {

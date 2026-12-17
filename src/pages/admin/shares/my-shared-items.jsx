@@ -7,7 +7,8 @@ import {
   LockOutlined,
   FolderOutlined,
   ShareAltOutlined,
-  PlusOutlined
+  PlusOutlined,
+  SafetyOutlined
 } from "@ant-design/icons";
 
 import itemsComponents from "../../../components/items";
@@ -16,6 +17,7 @@ import shareComponents from "../../../components/share";
 import inAppSharesComponents from "./components/in-app-shares";
 import quickSharesComponents from "./components/quick-shares";
 import vaultComponents from "../vault/components";
+import postQuantumComponents from "../../../components/post-quantum";
 
 import { CipherType } from "../../../core-js/src/enums";
 
@@ -45,6 +47,7 @@ const MySharedItems = () => {
   const QuickTableData = quickSharesComponents.TableData;
 
   const { DetailData } = vaultComponents;
+  const { BulkRotateModal, usePqShareState } = postQuantumComponents;
 
   const menuTypes = global.constants.MENU_TYPES
 
@@ -64,6 +67,9 @@ const MySharedItems = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [sendId, setSendId] = useState(null);
   const [detailVisible, setDetailVisible] = useState(false);
+  const [bulkRotateVisible, setBulkRotateVisible] = useState(false);
+
+  const pqState = usePqShareState();
 
   const [params, setParams] = useState({
     page: 1,
@@ -184,6 +190,17 @@ const MySharedItems = () => {
         title={t('sidebar.my_shared_items')}
         total={filteredData.total}
         actions={[
+          {
+            key: 'update_encryption',
+            label: t('post_quantum.shares.update_encryption'),
+            type: 'primary',
+            danger: true,
+            ghost: true,
+            icon: <SafetyOutlined />,
+            hide: !pqState.unsafeShares.length || menuType === menuTypes.QUICK_SHARES,
+            disabled: syncing,
+            click: () => setBulkRotateVisible(true)
+          },
           {
             key: 'add',
             label: t('button.new_share'),
@@ -319,6 +336,11 @@ const MySharedItems = () => {
           setReviewVisible(false);
           setSendId(null);
         }}
+      />
+      <BulkRotateModal
+        visible={bulkRotateVisible}
+        shares={pqState.unsafeShares}
+        onClose={() => setBulkRotateVisible(false)}
       />
       <DetailData
         visible={detailVisible}

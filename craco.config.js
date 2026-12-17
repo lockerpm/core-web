@@ -80,13 +80,22 @@ module.exports = {
         }
       });
 
+      // ESM-only packages ("type": "module", e.g. @noble/*) make webpack require full paths
+      // with extensions, which breaks the extensionless `process/browser` injected below.
+      config.module.rules.push({
+        test: /\.m?js$/,
+        resolve: { fullySpecified: false },
+      });
+
       config.resolve.fallback = {
         ...config.resolve.fallback,
-        'process/browser': require.resolve("process/browser"),
-        process: require.resolve("process/browser"),
-        crypto: require.resolve("crypto-browserify"),
-        stream: require.resolve("stream-browserify"),
-        buffer: require.resolve("buffer"),
+        // Package names, not require.resolve(): CRA's ModuleScopePlugin rejects absolute
+        // paths outside src/, but allows requests it resolves from node_modules itself.
+        'process/browser': 'process/browser.js',
+        process: 'process/browser.js',
+        crypto: 'crypto-browserify',
+        stream: 'stream-browserify',
+        buffer: 'buffer',
         vm: false,
       };
       config.plugins.push(

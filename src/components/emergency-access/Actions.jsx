@@ -16,6 +16,7 @@ import emergencyAccessServices from "../../services/emergency-access";
 
 import common from "../../utils/common";
 import global from "../../config/global";
+import pq from "../../utils/common/pq";
 
 const Actions = (props) => {
   const { t } = useTranslation()
@@ -40,13 +41,41 @@ const Actions = (props) => {
   }
 
   const confirm = async () => {
-    const publicKey = await emergencyAccessServices.get_public_key(contact.id);
-    const key = await common.generateAccessKey(publicKey)
+    let key = null
+    try {
+      const response = await emergencyAccessServices.get_public_key(contact.id);
+      key = await common.generateAccessKey(response)
+    } catch (error) {
+      global.pushError(error)
+      return
+    }
     await emergencyAccessServices.confirm(contact.id, { key }).then(() => {
       fetchTrusted();
       global.pushSuccess(t('notification.success.emergency_access.confirmed', { user: contact.email }))
     }).catch((error) => {
       global.pushError(error)
+    })
+  }
+
+  // Post-quantum phase 4: re-wrap this contact's key with their PQ key
+  const updateEncryption = async () => {
+    global.confirm(async () => {
+      try {
+        await pq.rewrapEmergencyAccessKey(contact.id)
+        fetchTrusted();
+        global.pushSuccess(t('post_quantum.emergency_access.updated', { user: contact.email }))
+      } catch (error) {
+        if (error?.response?.status === 409) {
+          global.pushError({ message: t('post_quantum.emergency_access.recovery_in_progress') })
+        } else {
+          global.pushError(error)
+        }
+      }
+    }, {
+      title: t('post_quantum.emergency_access.update_title'),
+      content: t('post_quantum.emergency_access.update_question', { user: contact.full_name || contact.email }),
+      okText: t('post_quantum.shares.update_encryption'),
+      okButtonProps: { danger: false },
     })
   }
 
@@ -135,6 +164,14 @@ const Actions = (props) => {
             {t('button.confirm')}
           </span>,
           onClick: () => confirm()
+        },
+        {
+          key: 'update_encryption',
+          hide: !contact?.pq_unsafe || !contact?.pq_ready || pq.isRecoveryInProgress(contact),
+          label: <span className="text-primary">
+            {t('post_quantum.shares.update_encryption')}
+          </span>,
+          onClick: () => updateEncryption()
         },
         {
           key: 'accept',

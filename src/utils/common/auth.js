@@ -7,6 +7,45 @@ import global from "../../config/global";
 import common from ".";
 import storeActions from "../../store/actions";
 
+import { AsymmetricKeyType } from "../../core-js/src/enums/asymmetricKeyType";
+
+import pq from "./pq";
+
+// Creates and uploads the user's post-quantum key pair if they don't have one yet.
+// Call after unlock and sync, so a key already on the server is loaded first.
+// Never throws: a failure here must not block unlocking the vault.
+const ensurePqKeyPair = async () => {
+  try {
+    const kdfVersion = await global.jsCore.userService.getKdfVersion();
+    if (!(kdfVersion >= pq.PQ_KEY_TEST_KDF_VERSION)) {
+      return;
+    }
+    const masterPasswordHash = await global.jsCore.cryptoService.getKeyHash();
+    if (!masterPasswordHash) {
+      return;
+    }
+    await global.jsCore.cryptoService.ensureKeyPair(
+      AsymmetricKeyType.MlKem768P384,
+      (publicKey, encPrivateKey) => userServices.users_me_pq_keys({
+        master_password_hash: masterPasswordHash,
+        public_key: publicKey.keyB64,
+        encrypted_private_key: encPrivateKey.encryptedString
+      })
+    );
+  } catch (error) {
+    if (error?.response?.status === 409) {
+      // Another device uploaded a key first. Our pair was discarded; take the server's.
+      try {
+        await common.syncProfile();
+      } catch (syncError) {
+        console.error(syncError);
+      }
+      return;
+    }
+    console.error(error);
+  }
+}
+
 const serviceSetApiToken = async () => {
   if (!service) return;
   const accessToken = await common.getAccessToken();
@@ -111,6 +150,7 @@ const unlockToVault = async (
       } else {
         const isSynced = await commonServices.sync_data();
         if (isSynced) {
+          await ensurePqKeyPair();
           if (query) {
             callback();
           } else {
@@ -128,6 +168,7 @@ export default {
   serviceSetApiToken,
   updateToken,
   unlockToVault,
+  ensurePqKeyPair,
   remakeBackupPWL
 }
 

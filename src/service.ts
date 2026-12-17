@@ -44,12 +44,25 @@ class WebStorageService implements StorageService {
 
 const webStorageService = new WebStorageService()
 
+// Cloudflare Access (staging) service token, the same one request.js sends on app API calls.
+// Only set when both values are configured, so production sends no extra headers.
+const cfAccessClientId = process.env.REACT_APP_CF_ACCESS_CLIENT_ID
+const cfAccessClientSecret = process.env.REACT_APP_CF_ACCESS_CLIENT_SECRET
+const apiHeaders: { [key: string]: string } =
+  cfAccessClientId && cfAccessClientSecret
+    ? {
+        'CF-Access-Client-Id': cfAccessClientId,
+        'CF-Access-Client-Secret': cfAccessClientSecret,
+      }
+    : {}
+
 const service = new WebService({
   storageService: webStorageService,
   logLevel: 1,
   baseApiUrl: `${process.env.REACT_APP_API_URL}/v3`,
   clientType: 'web',
   domain: window.location.hostname,
+  apiHeaders,
 })
 
 export { service }

@@ -110,6 +110,16 @@ async function view(contactId) {
   })
 }
 
+// Post-quantum phase 4: the grantor re-wraps their key with the grantee's PQ key (type 7).
+// 409 while a recovery is in progress.
+async function update_key(contactId, data) {
+  return request({
+    url: global.endpoint.EMERGENCY_ACCESS_KEY.replace(':contact_id', contactId),
+    method: 'put',
+    data
+  })
+}
+
 export default {
   list_trusted,
   list_granted,
@@ -125,5 +135,6 @@ export default {
   reinvite,
   takeover,
   password,
-  view
+  view,
+  update_key
 }

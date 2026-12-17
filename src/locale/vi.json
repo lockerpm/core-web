@@ -212,7 +212,8 @@
       "title": "Lỗi",
       "message": {
         "default": "Đã có lỗi xảy ra, vui lòng thử lại lần sau!",
-        "error_occurred": "Đã có lỗi xảy ra"
+        "error_occurred": "Đã có lỗi xảy ra",
+        "item_changed": "Mục này đã được thay đổi ở nơi khác nên thay đổi của bạn chưa được lưu. Hãy mở lại và thực hiện lại."
       },
       "attachment": {
         "file_name": "Tên tệp có nhiều hơn 255 ký tự"
@@ -920,16 +921,6 @@
       "add_new_key": "Thêm khóa mới",
       "require_passwordless": "Đăng nhập không mật khẩu được yêu cầu trong doanh nghiệp của bạn và không thể tắt."
     },
-    "mobile_passwordless": {
-      "title": "Đăng nhập không mật khẩu vào điện thoại",
-      "description": "Quét mã QR để đăng nhập vào ứng dụng di động.",
-      "action": "Quét mã QR",
-      "enter_code": "Nhập mã OTP từ ứng dụng di động tại đây",
-      "code": "Mã OTP",
-      "point_phone": "Hãy quét mã QR bằng ứng dụng Locker trên điện thoại của bạn.",
-      "expire_in": "Mã QR hết hạn trong: {{expireCountdown}}s",
-      "expired": "Mã QR đã hết hạn"
-    },
     "encryption_key_settings": {
       "title": "Cài đặt khóa mã hóa",
       "description": "Chọn thuật toán mã hóa được Locker sử dụng để bảo vệ dữ liệu của bạn.",
@@ -1421,6 +1412,79 @@
       "large": "Tệp quá lớn! Kích thước tối đa là 50MB.",
       "limited": "Bạn đã vượt quá giới hạn lưu trữ 1GB. Vui lòng xóa các tệp không cần thiết để giải phóng dung lượng.",
       "token_expired": "Liên kết tải xuống đã hết hạn. Vui lòng tải lại trang và thử lại."
+    }
+  },
+  "post_quantum": {
+    "no_pq_key": {
+      "title": "Một số thành viên chưa hỗ trợ mã hóa hậu lượng tử",
+      "description": "Các thành viên này hiện sử dụng mã hóa RSA để nhận chia sẻ:",
+      "skip": "Chưa chia sẻ",
+      "skip_description_share": "Các thành viên khác đã được thêm. Những thành viên chưa sẵn sàng sẽ chưa được thêm vào chia sẻ. Bạn có thể chia sẻ lại với họ khi họ có khóa hậu lượng tử.",
+      "skip_description_share_group": "Các thành viên khác đã được thêm. Những thành viên chưa sẵn sàng sẽ chưa được thêm; các thành viên nhóm trong số đó sẽ tiếp tục chờ trong Mục đã chia sẻ cho đến khi có khóa hậu lượng tử.",
+      "skip_description_confirm": "Họ vẫn đang chờ được thêm. Bạn có thể xác nhận khi họ có khóa hậu lượng tử.",
+      "skip_description_notification": "Các thành viên khác đã được thêm. Bạn vẫn có thể thêm những thành viên này từ thông báo khi họ có khóa hậu lượng tử.",
+      "clone": "Chia sẻ bản sao",
+      "clone_description_share": "Các thành viên khác nhận được mục gốc. Một bản sao không kèm tệp đính kèm sẽ được chia sẻ riêng với những thành viên này. Các chỉnh sửa sau đó trên mục gốc sẽ không ảnh hưởng đến bản sao.",
+      "clone_description_confirm": "Một bản sao không kèm tệp đính kèm được chia sẻ riêng với họ. Họ được xóa khỏi mục gốc, nên các chỉnh sửa sau đó sẽ không ảnh hưởng đến bản sao.",
+      "clone_description_notification": "Các thành viên khác đã được thêm. Một bản sao không kèm tệp đính kèm sẽ được chia sẻ riêng với từng thành viên này. Các chỉnh sửa sau đó trên mục gốc sẽ không ảnh hưởng đến bản sao.",
+      "rsa": "Chia sẻ bằng RSA",
+      "rsa_description": "Bên nhận sẽ sử dụng một bản sao khóa RSA để truy cập mục. Bạn có thể cập nhật sang mã hóa hậu lượng tử khi họ có khóa tương ứng hoặc sau khi xóa họ khỏi chia sẻ.",
+      "dismiss": "Để sau",
+      "dismiss_description": "Đóng thông báo mà không thêm các thành viên này.",
+      "clone_shared": "Đã chia sẻ bản sao với các thành viên chưa có khóa hậu lượng tử"
+    },
+    "notification": {
+      "waiting": "Đang chờ khóa hậu lượng tử: {{emails}}"
+    },
+    "notice": {
+      "description": "{{count}} chia sẻ vẫn đang sử dụng mã hóa RSA. Bạn có thể cập nhật sang mã hóa hậu lượng tử.",
+      "button": "Xem các chia sẻ"
+    },
+    "shares": {
+      "update_encryption": "Cập nhật mã hóa",
+      "rsa_holders": "Các tài khoản đang sử dụng khóa RSA:",
+      "you": "Bạn",
+      "use_actions_menu": "Mở menu thao tác và chọn Cập nhật mã hóa.",
+      "waiting": "{{count}} thành viên đang chờ khóa hậu lượng tử",
+      "waiting_tooltip": "Các thành viên nhóm này chưa có khóa hậu lượng tử nên chưa được thêm vào chia sẻ. Nhấn để thêm những thành viên đã sẵn sàng:",
+      "waiting_added": "Đã thêm {{count}} thành viên nhóm",
+      "waiting_title": "Đang chờ khóa hậu lượng tử",
+      "still_waiting": "Các thành viên nhóm này chưa có khóa hậu lượng tử: {{emails}}"
+    },
+    "rotate": {
+      "title": "Cập nhật mã hóa",
+      "description": "Một khóa mới sẽ được tạo cho chia sẻ này và mỗi thành viên sẽ nhận được một bản sao khóa hậu lượng tử. Quyền truy cập được giữ nguyên và không cần chấp nhận lại chia sẻ.",
+      "unready_description": "Các thành viên sau chưa có khóa hậu lượng tử. Bạn có thể hủy và thử lại sau, hoặc xóa họ khỏi chia sẻ để tiếp tục:",
+      "group_note": "Chỉ có thể xóa toàn bộ nhóm.",
+      "button": "Cập nhật mã hóa",
+      "remove_and_update": "Xóa và cập nhật",
+      "success": "Đã cập nhật mã hóa cho chia sẻ"
+    },
+    "bulk": {
+      "title": "Cập nhật mã hóa cho các chia sẻ",
+      "description": "Mỗi chia sẻ được chọn sẽ có khóa mới và các thành viên sẽ nhận được bản sao khóa hậu lượng tử. Các chia sẻ được cập nhật lần lượt.",
+      "select_all": "Chọn tất cả",
+      "unready_question": "Với các chia sẻ còn thành viên chưa có khóa hậu lượng tử:",
+      "mode_ready_only": "Chỉ cập nhật các chia sẻ đã sẵn sàng",
+      "mode_remove": "Tiếp tục cập nhật và xóa các thành viên chưa sẵn sàng",
+      "mode_stop": "Hủy cập nhật, không thay đổi gì",
+      "stopped": "Đã hủy cập nhật. Không có thay đổi nào được thực hiện vì một số chia sẻ vẫn còn thành viên chưa sẵn sàng.",
+      "updated": "Số chia sẻ đã cập nhật: {{count}}",
+      "skipped": "Các chia sẻ chưa được cập nhật do còn thành viên chưa sẵn sàng:",
+      "failed": "Không thể cập nhật:",
+      "retry_failed": "Thử lại các mục chưa cập nhật"
+    },
+    "emergency_access": {
+      "tag": "RSA",
+      "unsafe": "Khóa truy cập khẩn cấp của người dùng này hiện đang sử dụng mã hóa RSA.",
+      "needs_pq_key": "Có thể cập nhật khi họ có khóa hậu lượng tử.",
+      "can_update": "Cập nhật từ menu thao tác.",
+      "recovery_in_progress": "Chưa thể cập nhật khi yêu cầu khôi phục đang được xử lý.",
+      "update_title": "Cập nhật mã hóa",
+      "update_question": "Bạn muốn cập nhật khóa truy cập khẩn cấp của {{user}} sang mã hóa hậu lượng tử? Loại quyền truy cập, trạng thái và thời gian chờ vẫn được giữ nguyên. {{user}} không cần thực hiện thao tác nào.",
+      "updated": "Đã cập nhật mã hóa khóa truy cập khẩn cấp cho {{user}}",
+      "notice_description": "Khóa truy cập khẩn cấp vẫn đang sử dụng mã hóa RSA: {{count}}. Bạn có thể cập nhật sang mã hóa hậu lượng tử khi những người dùng này có khóa hậu lượng tử.",
+      "notice_button": "Xem truy cập khẩn cấp"
     }
   }
 }

@@ -16,6 +16,7 @@ import itemsComponents from "../../../../../components/items";
 import cipherComponents from "../../../../../components/cipher";
 import folderComponents from "../../../../../components/folder";
 import inAppShareComponents from "../../../../../components/in-app-share";
+import postQuantumComponents from "../../../../../components/post-quantum";
 
 import common from "../../../../../utils/common";
 import global from "../../../../../config/global";
@@ -23,6 +24,7 @@ import global from "../../../../../config/global";
 const ListData = (props) => {
   const { TextCopy } = itemsComponents;
   const { Actions, SharedWith } = inAppShareComponents;
+  const { ShareEncryptionStatus, ShareRsaWarning, usePqShareState } = postQuantumComponents;
   const CipherName = cipherComponents.Name;
   const FolderName = folderComponents.Name;
 
@@ -38,6 +40,7 @@ const ListData = (props) => {
   } = props;
 
   const myShares = useSelector((state) => state.share.myShares);
+  const pqState = usePqShareState();
 
   const GeneralInfo = (props) => {
     const { record } = props;
@@ -82,12 +85,21 @@ const ListData = (props) => {
           >
             <div className="flex items-center flex-1">
               {
-                isFolder ? <FolderName
-                  item={record}
-                /> : <CipherName
-                  cipher={record}
-                  onClick={() => onDetail(record)}
-                />
+                (() => {
+                  const suffix = <ShareRsaWarning
+                    className="ml-2"
+                    organizationId={record.organizationId}
+                    pqState={pqState}
+                  />
+                  return isFolder ? <FolderName
+                    item={record}
+                    suffix={suffix}
+                  /> : <CipherName
+                    cipher={record}
+                    suffix={suffix}
+                    onClick={() => onDetail(record)}
+                  />
+                })()
               }
             </div>
             <div className="ml-2 flex items-center w-[112px] justify-end gap-4">
@@ -110,9 +122,14 @@ const ListData = (props) => {
                       </Tag>
                     }
                     return <div className="flex items-center gap-2 justify-end">
+                      <ShareEncryptionStatus
+                        organizationId={record.organizationId}
+                        pqState={pqState}
+                      />
                       {status}
                       <Actions
                         item={record}
+                        needsRotate={pqState.getRsaHolders(record.organizationId).length > 0}
                         className="flex items-center"
                         onUpdate={onUpdate}
                         onStopSharing={onStopSharing}
