@@ -212,7 +212,8 @@
       "title": "Lỗi",
       "message": {
         "default": "Đã có lỗi xảy ra, vui lòng thử lại lần sau!",
-        "error_occurred": "Đã có lỗi xảy ra"
+        "error_occurred": "Đã có lỗi xảy ra",
+        "item_changed": "Mục này đã được thay đổi ở nơi khác nên thay đổi của bạn chưa được lưu. Hãy mở lại và thực hiện lại."
       },
       "attachment": {
         "file_name": "Tên tệp có nhiều hơn 255 ký tự"

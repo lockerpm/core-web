@@ -10,16 +10,13 @@ const usePqShareState = () => {
   const syncProfile = useSelector((state) => state.sync.syncProfile);
 
   const [enabled, setEnabled] = useState(false);
-  const [ownKeyTypes, setOwnKeyTypes] = useState({});
 
   useEffect(() => {
     let active = true;
     (async () => {
       const isEnabled = await pq.isPqWarningEnabled();
-      const keyTypes = isEnabled ? await pq.getOwnShareKeyTypes() : {};
       if (active) {
         setEnabled(isEnabled);
-        setOwnKeyTypes(keyTypes);
       }
     })();
     return () => { active = false };
@@ -29,14 +26,14 @@ const usePqShareState = () => {
     if (!enabled) {
       return [];
     }
-    return (myShares || []).filter((s) => pq.isShareUnsafe(s, ownKeyTypes[s.id]));
-  }, [enabled, myShares, ownKeyTypes]);
+    return (myShares || []).filter((s) => pq.isShareUnsafe(s));
+  }, [enabled, myShares]);
 
   const getShare = (organizationId) => (myShares || []).find((s) => s.id === organizationId) || null;
 
   const getRsaHolders = (organizationId) => {
     const share = getShare(organizationId);
-    return enabled && share ? pq.getShareRsaHolders(share, ownKeyTypes[organizationId]) : [];
+    return enabled && share ? pq.getShareRsaHolders(share) : [];
   };
 
   const getWaitingMembers = (organizationId) => {

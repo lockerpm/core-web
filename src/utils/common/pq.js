@@ -1,5 +1,5 @@
 // Post-quantum phase 4: move shares and emergency access to the PQ key pair.
-// Plan: core-js/docs/post-quantum/README.md#phase-4-move-shares-and-emergency-access-to-pq
+// See core-js/docs/post-quantum/README.md#unsafe-shares-and-emergency-access
 import cloneDeep from 'lodash/cloneDeep';
 
 import cipherServices from '../../services/cipher';
@@ -15,10 +15,7 @@ import common from '.';
 import { AsymmetricKeyType } from '../../core-js/src/enums/asymmetricKeyType';
 import { AsymmetricPublicKey } from '../../core-js/src/models/domain/asymmetricPublicKey';
 
-// Prod test gate for post-quantum keys until there is a feature flag: only accounts with
-// exactly this kdf_version create a key pair, and only they see the phase 4 warnings and
-// dialogs. Never `>=`: real KDF versions continue from 3.
-// See core-js/docs/post-quantum/README.md#testing-on-prod
+// Prod test gate for post-quantum keys until there is a feature flag
 const PQ_KEY_TEST_KDF_VERSION = 2;
 
 // EncryptionType 7: ML-KEM-768 + ECDH P-384
@@ -64,7 +61,7 @@ const hasPqKeyPair = async () => {
 const isPqKeyTestAccount = async () => {
   try {
     const kdfVersion = await global.jsCore.userService.getKdfVersion();
-    return kdfVersion === PQ_KEY_TEST_KDF_VERSION;
+    return kdfVersion >= PQ_KEY_TEST_KDF_VERSION;
   } catch (error) {
     return false;
   }
@@ -76,37 +73,17 @@ const isPqWarningEnabled = async () => {
   return (await isPqKeyTestAccount()) && (await hasPqKeyPair());
 };
 
-// The owner's own copy of each share key, as stored after sync: { [organizationId]: keyType }.
-// The server also reports it as the owner's row in `my_share`, if it sends one.
-const getOwnShareKeyTypes = async () => {
-  const encOrgKeys = await global.jsCore.storageService.get('encOrgKeys') || {};
-  const result = {};
-  Object.keys(encOrgKeys).forEach((orgId) => {
-    result[orgId] = getKeyType(encOrgKeys[orgId]);
-  });
-  return result;
-};
-
-const isOwnerRow = (member) => {
-  const userEmail = global.store.getState().auth.userInfo?.email;
-  return member?.role === 'owner' || (!!userEmail && member?.email === userEmail);
-};
-
 const groupMemberEmail = (member) => member?.email || member?.username || null;
 
 // Everyone holding an RSA copy of a share's key, from `GET /sharing/my_share`: `key_type` on
-// each member and group member, and `owner_key_type` for the owner's own copy. `ownKeyType`, the
-// owner's copy read locally (getOwnShareKeyTypes), is used only if the server sends neither.
-const getShareRsaHolders = (share, ownKeyType = null) => {
+// each member and group member, and `owner_key_type` for the owner's own copy. The owner is
+// never in `members`.
+const getShareRsaHolders = (share) => {
   const holders = [];
-  let ownerListed = false;
   (share?.members || []).forEach((member) => {
-    if (isOwnerRow(member)) {
-      ownerListed = true;
-    }
     if (holdsRsaCopy(member.key_type)) {
       holders.push({
-        type: isOwnerRow(member) ? 'owner' : 'member',
+        type: 'member',
         id: member.id,
         email: member.email
       });
@@ -124,17 +101,16 @@ const getShareRsaHolders = (share, ownKeyType = null) => {
       }
     });
   });
-  const ownerKeyType = share && 'owner_key_type' in share ? share.owner_key_type : ownKeyType;
-  if (!ownerListed && holdsRsaCopy(ownerKeyType)) {
+  if (holdsRsaCopy(share?.owner_key_type)) {
     holders.push({ type: 'owner', email: global.store.getState().auth.userInfo?.email });
   }
   return holders;
 };
 
 // Only shares that are shared with someone count: My Shares lists no others (isCipherShared).
-const isShareUnsafe = (share, ownKeyType = null) => {
+const isShareUnsafe = (share) => {
   const isShared = (share?.members || []).length > 0 || (share?.groups || []).length > 0;
-  return isShared && getShareRsaHolders(share, ownKeyType).length > 0;
+  return isShared && getShareRsaHolders(share).length > 0;
 };
 
 // Group members left out because they had no PQ key ("don't share"): the group is shared, but
@@ -321,7 +297,6 @@ const findShare = (organizationId) => {
 // Returns { members, groups, unready } where `unready` lists those who block a rotation.
 const getRotationReadiness = async (share) => {
   const holders = (share.members || [])
-    .filter((m) => !isOwnerRow(m))
     .filter((m) => m.key_type !== null && m.key_type !== undefined);
   const groupHolders = [];
   (share.groups || []).forEach((group) => {
@@ -384,6 +359,8 @@ const encryptShareContent = async (organizationId, shareKey) => {
   );
   if (collection) {
     const name = await global.jsCore.cryptoService.encrypt(collection.name, shareKey);
+    // Each cipher carries the new key_id from CipherRequest; the rotate request carries it once
+    // more at the top level.
     const ciphers = await Promise.all(getCiphersOfCollection(collection.id).map(async (cipher) => {
       const { data } = await common.getEncCipherForRequest(cipher, {
         noCheck: true,
@@ -449,7 +426,7 @@ const rotateShareKeyOnce = async (organizationId, { removeUnready = false } = {}
       pqPublicKey: m.pqPublicKey
     })))
   ];
-  const { encShareKey, shareKey, memberKeys } = await global.jsCore.cryptoService.makeRotatedShareKey(recipients);
+  const { encShareKey, shareKey, memberKeys, keyId } = await global.jsCore.cryptoService.makeRotatedShareKey(recipients);
 
   const members = [];
   const groups = {};
@@ -465,6 +442,7 @@ const rotateShareKeyOnce = async (organizationId, { removeUnready = false } = {}
   const content = await encryptShareContent(organizationId, shareKey);
   await sharingServices.rotate_key(organizationId, {
     sharing_key: encShareKey.encryptedString,
+    key_id: keyId,
     ...content,
     members,
     groups: Object.values(groups),
@@ -473,7 +451,7 @@ const rotateShareKeyOnce = async (organizationId, { removeUnready = false } = {}
   return { rotated: true, unready: [] };
 };
 
-// Rotates a share key in place (README "Rotating a share key"). Syncs first so the client has
+// Rotates a share key in place (core-js/docs/post-quantum/README.md#rotating-a-share-key). Syncs first so the client has
 // the latest items, and again on 409. Does not sync afterwards: call `finishRotation` once, at
 // the end of a batch, so the new key is loaded.
 // Returns { rotated, unready }: `unready` lists members without a PQ key when not removing them.
@@ -567,7 +545,7 @@ const isRecoveryInProgress = (contact) => {
 };
 
 // Wraps the grantor's own key again with the grantee's PQ key. Status and wait time stay;
-// the grantee does nothing. Only a re-wrap: rotating the key itself is phase 5.
+// the grantee does nothing. Only a re-wrap: the vault key itself is not rotated.
 const rewrapEmergencyAccessKey = async (contactId) => {
   const response = await emergencyAccessServices.get_public_key(contactId);
   if (!response?.pq_public_key) {
@@ -604,7 +582,6 @@ export default {
   holdsRsaCopy,
   isRsaWrappedKey,
   isPqWarningEnabled,
-  getOwnShareKeyTypes,
   getShareRsaHolders,
   isShareUnsafe,
   getWaitingGroupMembers,

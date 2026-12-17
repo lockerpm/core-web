@@ -15,6 +15,7 @@ import sharingServices from '../../../../services/sharing';
 
 import global from '../../../../config/global';
 import common from '../../../../utils/common';
+import shareWrite from '../../../../utils/common/shareWrite';
 
 function FormData(props) {
   const {
@@ -74,9 +75,15 @@ function FormData(props) {
   }
 
   const editCollection = async (values) => {
-    const orgKey = await global.jsCore.cryptoService.getOrgKey(item.organizationId)
-    const payload = await common.getEncFolderForRequest({ ...item, ...values }, orgKey)
-    await sharingServices.update_sharing_folder(item.organizationId, item.id, payload).then(() => {
+    // Reads the share key on every attempt: a retry after a key rotation must use the new one.
+    await shareWrite.sendToShare(async () => {
+      const orgKey = await global.jsCore.cryptoService.getOrgKey(item.organizationId)
+      const payload = await common.getEncFolderForRequest({ ...item, ...values }, orgKey)
+      return await sharingServices.update_sharing_folder(item.organizationId, item.id, {
+        ...payload,
+        key_id: await global.jsCore.cryptoService.getShareKeyId(orgKey)
+      })
+    }).then(() => {
       global.pushSuccess(t('notification.success.folder.updated'))
     }).catch((error) => {
       global.pushError(error)

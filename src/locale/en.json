@@ -212,7 +212,8 @@
       "title": "Error",
       "message": {
         "default": "An error occurred, please try again later!",
-        "error_occurred": "An error has occurred"
+        "error_occurred": "An error has occurred",
+        "item_changed": "This item was changed elsewhere, so your changes weren’t saved. Open it again and redo them."
       },
       "attachment": {
         "file_name": "File name has more than 255 characters"

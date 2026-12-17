@@ -212,7 +212,8 @@
       "title": "Erreur",
       "message": {
         "default": "Une erreur est survenue, veuillez réessayer plus tard !",
-        "error_occurred": "Une erreur est survenue"
+        "error_occurred": "Une erreur est survenue",
+        "item_changed": "Cet élément a été modifié ailleurs, vos modifications n’ont donc pas été enregistrées. Rouvrez-le et refaites-les."
       },
       "attachment": {
         "file_name": "File name has more than 255 characters"

@@ -17,6 +17,7 @@ import attachmentServices from "../../services/attachment";
 import cipherServices from '../../services/cipher';
 import global from "../../config/global";
 import common from "../../utils/common";
+import shareWrite from "../../utils/common/shareWrite";
 
 const Attachment = (props) => {
   const { t } = useTranslation();
@@ -76,18 +77,21 @@ const Attachment = (props) => {
   };
 
   const editCipher = async () => {
-    const newAttachments = cipher?.attachments?.filter((attach) => attach.id !== attachment?.id);
-    const { data, collectionIds } = await common.getEncCipherForRequest(
-      {
-        ...cipher,
-        attachments: newAttachments
-      },
-      {
-        writeableCollections: allCollections.filter((c) => common.isOwner(c)),
-        nonWriteableCollections: allCollections.filter((c) => !common.isOwner(c)),
-      }
-    )
-    await cipherServices.update(cipher.id, { ...data, collectionIds }).then(() => {
+    // `base` is the item as opened, or the server's copy when retrying after a key rotation.
+    await shareWrite.sendToShare(async (base) => {
+      const newAttachments = base?.attachments?.filter((attach) => attach.id !== attachment?.id);
+      const { data, collectionIds } = await common.getEncCipherForRequest(
+        {
+          ...base,
+          attachments: newAttachments
+        },
+        {
+          writeableCollections: allCollections.filter((c) => common.isOwner(c)),
+          nonWriteableCollections: allCollections.filter((c) => !common.isOwner(c)),
+        }
+      )
+      return await cipherServices.update(base.id, { ...data, collectionIds })
+    }, { original: cipher }).then(() => {
       global.pushSuccess(t('notification.success.attachment.deleted'));
     }).catch((error) => {
       global.pushError(error)

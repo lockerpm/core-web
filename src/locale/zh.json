@@ -212,7 +212,8 @@
       "title": "錯誤",
       "message": {
         "default": "發生錯誤, 請再試一次!",
-        "error_occurred": "發生錯誤"
+        "error_occurred": "發生錯誤",
+        "item_changed": "此項目已在其他地方被修改，因此您的修改未儲存。請重新開啟並再次修改。"
       },
       "attachment": {
         "file_name": "檔案名稱超過 255 個字符"

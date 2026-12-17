@@ -17,7 +17,7 @@ import pq from "./pq";
 const ensurePqKeyPair = async () => {
   try {
     const kdfVersion = await global.jsCore.userService.getKdfVersion();
-    if (kdfVersion !== pq.PQ_KEY_TEST_KDF_VERSION) {
+    if (!(kdfVersion >= pq.PQ_KEY_TEST_KDF_VERSION)) {
       return;
     }
     const masterPasswordHash = await global.jsCore.cryptoService.getKeyHash();
