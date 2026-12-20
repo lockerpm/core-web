@@ -38,7 +38,6 @@ const SignInForm = (props) => {
 
   const locale = useSelector((state) => state.system.locale);
   const isConnected = useSelector((state) => state.service.isConnected);
-  const cacheData = useSelector((state) => state.service.cacheData);
 
   const ssoAccount = common.getSsoAccount();
   const email = ssoAccount?.email;
@@ -109,6 +108,15 @@ const SignInForm = (props) => {
     setCallingAPI(false)
   }
 
+  // The background service returns its cache only when it belongs to this email.
+  const getServiceCache = async (email) => {
+    try {
+      return await service.checkCacheData(email) || {}
+    } catch (error) {
+      return {}
+    }
+  }
+
   const handleCheckPwl = async () => {
     if (!preLogin.is_factor2 && preLogin.require_2fa && preLogin.is_password_changed) {
       global.navigate(global.keys.SETUP_2FA, {}, { email: preLogin.email })
@@ -120,6 +128,7 @@ const SignInForm = (props) => {
         try {
           const serviceUser = await service.getCurrentUser();
           if (serviceUser?.email === preLogin.email) {
+            const cacheData = await getServiceCache(preLogin.email);
             setOtherMethod(cacheData?.unlock_method || null);
             await onSubmit({
               username: serviceUser?.email,
@@ -151,6 +160,7 @@ const SignInForm = (props) => {
       try {
         const serviceUser = await service.getCurrentUser();
         if (serviceUser?.email === preLogin.email) {
+          const cacheData = await getServiceCache(preLogin.email);
           setOtherMethod(cacheData?.unlock_method || null);
           await onSubmit({
             username: serviceUser?.email,
