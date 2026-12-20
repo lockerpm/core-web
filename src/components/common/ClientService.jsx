@@ -55,20 +55,25 @@ function ClientService() {
     }
   })
 
-  useEffect(() => {
-    if (isConnected) {
-      getCacheData();
-      setInterval(() => {
-        getCacheData();
-      }, 5 * 1000);
-    } else {
-      global.store.dispatch(storeActions.updateCacheData({}))
-    }
-  }, [isConnected])
+  // The cache only matters for "unlock with desktop", which needs sync_all_platforms.
+  // The service returns it only when it belongs to this email.
+  const cacheEmail = userInfo?.sync_all_platforms ? userInfo?.email : null
 
-  const getCacheData = () => {
-    service.getCacheData().then((res) => {
-      global.store.dispatch(storeActions.updateCacheData(res))
+  useEffect(() => {
+    if (!isConnected || !cacheEmail) {
+      global.store.dispatch(storeActions.updateCacheData({}))
+      return
+    }
+    getCacheData(cacheEmail);
+    const interval = setInterval(() => {
+      getCacheData(cacheEmail);
+    }, 5 * 1000);
+    return () => clearInterval(interval)
+  }, [isConnected, cacheEmail])
+
+  const getCacheData = (email) => {
+    service.checkCacheData(email).then((res) => {
+      global.store.dispatch(storeActions.updateCacheData(res || {}))
     }).catch(() => {
       global.store.dispatch(storeActions.updateCacheData({}))
       service.resetBackgroundService();
