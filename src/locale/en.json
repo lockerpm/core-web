@@ -212,7 +212,8 @@
       "title": "Error",
       "message": {
         "default": "An error occurred, please try again later!",
-        "error_occurred": "An error has occurred"
+        "error_occurred": "An error has occurred",
+        "item_changed": "This item was changed elsewhere, so your changes weren’t saved. Open it again and redo them."
       },
       "attachment": {
         "file_name": "File name has more than 255 characters"
@@ -920,16 +921,6 @@
       "add_new_key": "Add new key",
       "require_passwordless": "Passwordless login is required within your business and cannot be turn off."
     },
-    "mobile_passwordless": {
-      "title": "Mobile passwordless login",
-      "description": "Scan a QR code to log in to the mobile app.",
-      "action": "Scan QR code",
-      "enter_code": "Enter OTP code from the mobile app here",
-      "code": "OTP Code",
-      "point_phone": "Point your phone camera to the QR Code below to confirm Login",
-      "expire_in": "QR Code Expire in: {{expireCountdown}}s",
-      "expired": "QR Code Expired"
-    },
     "encryption_key_settings": {
       "title": "Encryption key settings",
       "description": "Select the encryption algorithm used by Locker to protect your data.",
@@ -1421,6 +1412,79 @@
       "large": "File is too large! Max size is 50MB.",
       "limited": "You have exceeded the 1GB storage limit. Please delete unnecessary files to free up space.",
       "token_expired": "The download link has expired. Please reload the page and try again."
+    }
+  },
+  "post_quantum": {
+    "no_pq_key": {
+      "title": "Some members don't support post-quantum encryption yet",
+      "description": "These members currently use RSA encryption to receive shares:",
+      "skip": "Don't share yet",
+      "skip_description_share": "The other members were added. Members who aren't ready yet won't be added for now. You can share with them again once they have a post-quantum key.",
+      "skip_description_share_group": "The other members were added. Members who aren't ready yet won't be added for now; group members among them will wait in My Shares until they have a post-quantum key.",
+      "skip_description_confirm": "They are still waiting to be added. You can confirm them once they have a post-quantum key.",
+      "skip_description_notification": "The other members were added. You can still add these members from the notification once they have a post-quantum key.",
+      "clone": "Share a copy",
+      "clone_description_share": "The other members get the original item. A copy without attachments is shared separately with these members. Later edits to the original won't affect the copy.",
+      "clone_description_confirm": "A copy without attachments is shared separately with them. They are removed from the original item, so later edits won't affect the copy.",
+      "clone_description_notification": "The other members were added. A copy without attachments is shared separately with each of these members. Later edits to the original won't affect the copy.",
+      "rsa": "Share with RSA",
+      "rsa_description": "Recipients will use an RSA copy of the key to access the item. You can update to post-quantum encryption once they have a matching key, or after removing them from the share.",
+      "dismiss": "Later",
+      "dismiss_description": "Close the notification without adding these members.",
+      "clone_shared": "A copy was shared with members who don't have a post-quantum key yet"
+    },
+    "notification": {
+      "waiting": "Waiting for a post-quantum key: {{emails}}"
+    },
+    "notice": {
+      "description": "{{count}} shares still use RSA encryption. You can update them to post-quantum encryption.",
+      "button": "View shares"
+    },
+    "shares": {
+      "update_encryption": "Update encryption",
+      "rsa_holders": "Accounts using an RSA key:",
+      "you": "You",
+      "use_actions_menu": "Open the actions menu and choose Update encryption.",
+      "waiting": "{{count}} members waiting for a post-quantum key",
+      "waiting_tooltip": "These group members don't have a post-quantum key yet, so they haven't been added to the share. Click to add those who are ready:",
+      "waiting_added": "{{count}} group members were added",
+      "waiting_title": "Waiting for a post-quantum key",
+      "still_waiting": "These group members don't have a post-quantum key yet: {{emails}}"
+    },
+    "rotate": {
+      "title": "Update encryption",
+      "description": "A new key will be created for this share, and each member will receive a post-quantum copy of it. Access stays the same, and members don't need to accept the share again.",
+      "unready_description": "These members don't have a post-quantum key yet. You can cancel and try again later, or remove them from the share to continue:",
+      "group_note": "A group can only be removed as a whole.",
+      "button": "Update encryption",
+      "remove_and_update": "Remove and update",
+      "success": "The share's encryption was updated"
+    },
+    "bulk": {
+      "title": "Update encryption for shares",
+      "description": "Each selected share gets a new key, and its members receive a post-quantum copy of it. Shares are updated one at a time.",
+      "select_all": "Select all",
+      "unready_question": "For shares that still have members without a post-quantum key:",
+      "mode_ready_only": "Update only shares that are ready",
+      "mode_remove": "Update them anyway and remove members who aren't ready",
+      "mode_stop": "Cancel the update and change nothing",
+      "stopped": "Update canceled. Nothing was changed because some shares still have members who aren't ready.",
+      "updated": "Shares updated: {{count}}",
+      "skipped": "Shares not updated because some members aren't ready yet:",
+      "failed": "Couldn't update:",
+      "retry_failed": "Retry shares that weren't updated"
+    },
+    "emergency_access": {
+      "tag": "RSA",
+      "unsafe": "This contact's emergency access key currently uses RSA encryption.",
+      "needs_pq_key": "You can update it once the contact has a post-quantum key.",
+      "can_update": "Update it from the actions menu.",
+      "recovery_in_progress": "It can't be updated while a recovery request is in progress.",
+      "update_title": "Update encryption",
+      "update_question": "Update the emergency access key for {{user}} to post-quantum encryption? The access type, status and wait time stay the same. {{user}} doesn't need to do anything.",
+      "updated": "The encryption of the emergency access key for {{user}} was updated",
+      "notice_description": "Emergency access keys still using RSA encryption: {{count}}. You can update them to post-quantum encryption once your contacts have a post-quantum key.",
+      "notice_button": "View emergency contacts"
     }
   }
 }

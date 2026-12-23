@@ -17,18 +17,30 @@ const getPublicShareUrl = (send) => {
   )}`
 }
 
-async function generateAccessKey (publicKey) {
-  const pk = Utils.fromB64ToArray(publicKey)
-  const encKey = await global.jsCore.cryptoService.getEncKey()
-  const key = await global.jsCore.cryptoService.rsaEncrypt(encKey.key, pk.buffer)
-  return key.encryptedString
+// Post-quantum phase 3: every key wrapped for another user goes through here, so it uses
+// their post-quantum key when they have one and RSA otherwise.
+// `response` is a server public key lookup (`/sharing/public_key`, emergency access, group
+// members): `{ public_key, pq_public_key }`. Returns null when the user has no key pair yet
+// (not registered); callers then send the member without a key, as before.
+async function encryptKeyToRecipient (key, response) {
+  const encKey = await global.jsCore.cryptoService.encryptToRecipient(key, {
+    publicKey: response?.public_key || null,
+    pqPublicKey: response?.pq_public_key || null
+  })
+  return encKey?.encryptedString || null
 }
 
-const clientGenerateMemberKey = async (publicKey, orgKey) => {
-  const pk = Utils.fromB64ToArray(publicKey)
-  const key = await global.jsCore.cryptoService.rsaEncrypt(orgKey.key, pk.buffer)
-  return key.encryptedString
+// Wraps the current user's symmetric key for an emergency contact.
+async function generateAccessKey (response) {
+  const encKey = await global.jsCore.cryptoService.getEncKey()
+  return encryptKeyToRecipient(encKey.key, response)
 }
+
+// Wraps a share's org key for a member.
+const clientGenerateMemberKey = async (response, orgKey) => {
+  return encryptKeyToRecipient(orgKey.key, response)
+}
+
 export default {
   isExpired,
   getPublicShareUrl,

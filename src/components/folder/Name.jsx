@@ -17,7 +17,7 @@ const Name = (props) => {
   const { t } = useTranslation()
   const location = useLocation();
 
-  const { item = {}, showItems = true } = props;
+  const { item = {}, showItems = true, suffix = null } = props;
   const currentPage = common.getRouterByLocation(location);
 
   const allCiphers = useSelector((state) => state.cipher.allCiphers)
@@ -58,6 +58,7 @@ const Name = (props) => {
             routerName={routerName}
             routerParams={routerParams}
           />
+          {suffix}
         </div>
         {
           showItems && <TextCopy

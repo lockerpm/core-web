@@ -18,6 +18,7 @@ import commonServices from '../../../../services/common';
 
 import global from '../../../../config/global';
 import common from '../../../../utils/common';
+import shareWrite from '../../../../utils/common/shareWrite';
 
 function MoveFolder(props) {
   const { SelectFolder } = cipherFormItemComponents;
@@ -65,8 +66,7 @@ function MoveFolder(props) {
         if (collection) {
           // Remove from current folder
           await cipherServices.move({ ids: cipherIds, folderId: null })
-          const orgKey = await global.jsCore.cryptoService.getOrgKey(collection.organizationId)
-          const addRequests = ciphers.map((cipher) => addToCollection(cipher, orgKey, collection));
+          const addRequests = ciphers.map((cipher) => addToCollection(cipher, collection));
           await Promise.all(addRequests)
         } else {
           await cipherServices.move({ ids: cipherIds, folderId: folderId || null })
@@ -80,17 +80,23 @@ function MoveFolder(props) {
     })
   }
 
-  const addToCollection = async (cipher, orgKey, collection) => {
+  // Reads the share key on every attempt: a retry after a key rotation must use the new one.
+  const addToCollection = (cipher, collection) => shareWrite.sendToShare(async () => {
+    const orgKey = await global.jsCore.cryptoService.getOrgKey(collection.organizationId)
     const { data } = await common.getEncCipherForRequest(cipher, {
       noCheck: true,
       encKey: orgKey
     })
-    await sharingServices.add_sharing_folder_items(
+    // The server reads key_id at the top level of this call, not in `cipher`.
+    return await sharingServices.add_sharing_folder_items(
       collection.organizationId,
       collection.id,
-      { cipher: { ...data, id: cipher.id }}
+      {
+        key_id: await global.jsCore.cryptoService.getShareKeyId(orgKey),
+        cipher: { ...data, id: cipher.id }
+      }
     )
-  }
+  })
   return (
     <div className={props.className}>
       <Drawer

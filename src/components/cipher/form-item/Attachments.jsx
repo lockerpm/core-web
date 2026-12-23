@@ -19,6 +19,7 @@ import attachmentServices from '../../../services/attachment';
 
 import global from '../../../config/global';
 import common from '../../../utils/common';
+import shareWrite from '../../../utils/common/shareWrite';
 
 function Attachments(props) {
   const { t } = useTranslation();
@@ -58,21 +59,24 @@ function Attachments(props) {
   
   const editCipher = async (newAttachments) => {
     const passwordStrength = originCipher.login?.password ? common.getPasswordStrength(originCipher.login?.password) : {};
-    const { data, collectionIds } = await common.getEncCipherForRequest(
-      {
-        ...originCipher,
-        attachments: newAttachments,
-      },
-      {
-        writeableCollections: allCollections.filter((c) => common.isOwner(c)),
-        nonWriteableCollections: allCollections.filter((c) => !common.isOwner(c)),
-      }
-    )
-    await cipherServices.update(originCipher.id, {
-      ...data,
-      collectionIds,
-      score: passwordStrength.score,
-    }).then(() => {
+    // `base` is the item as opened, or the server's copy when retrying after a key rotation.
+    await shareWrite.sendToShare(async (base) => {
+      const { data, collectionIds } = await common.getEncCipherForRequest(
+        {
+          ...base,
+          attachments: newAttachments,
+        },
+        {
+          writeableCollections: allCollections.filter((c) => common.isOwner(c)),
+          nonWriteableCollections: allCollections.filter((c) => !common.isOwner(c)),
+        }
+      )
+      return await cipherServices.update(base.id, {
+        ...data,
+        collectionIds,
+        score: passwordStrength.score,
+      })
+    }, { original: originCipher }).then(() => {
       global.pushSuccess(t('notification.success.attachment.uploaded'));
     }).catch((error) => {
       setAttachments(originCipher?.attachments || [])

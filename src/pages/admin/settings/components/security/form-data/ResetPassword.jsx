@@ -42,7 +42,8 @@ function ResetPasswordFormData(props) {
     form.validateFields().then(async (values) => {
       setCallingAPI(true);
       const response = await emergencyAccessServices.takeover(item.id);
-      const oldKeyBuffer = await global.jsCore.cryptoService.rsaDecrypt(response.key_encrypted);
+      // RSA or post-quantum, depending on which of our keys the grantor wrapped it to.
+      const oldKeyBuffer = await global.jsCore.cryptoService.decryptWithPrivateKey(response.key_encrypted);
       const oldEncKey = new SymmetricCryptoKey(oldKeyBuffer);
       if (!oldEncKey) {
         global.pushError(t('notification.error.message.error_occurred'))

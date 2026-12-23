@@ -22,6 +22,7 @@ const Name = (props) => {
   const {
     cipher = {},
     send = null,
+    suffix = null,
     onClick = undefined
   } = props;
   const currentPage = common.getRouterByLocation(location);
@@ -91,6 +92,7 @@ const Name = (props) => {
             }
             onClick={onClick}
           />
+          {suffix}
         </div>
         <TextCopy
           className="text-sm"

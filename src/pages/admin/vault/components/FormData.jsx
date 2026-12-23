@@ -20,6 +20,7 @@ import cipherServices from '../../../../services/cipher';
 
 import global from '../../../../config/global';
 import common from '../../../../utils/common';
+import shareWrite from '../../../../utils/common/shareWrite';
 
 function FormData(props) {
   const {
@@ -164,20 +165,21 @@ function FormData(props) {
   const createCipher = async (values) => {
     const cipher = common.convertFormToCipher({ ...values, type: type });
     const passwordStrength = values.password ? common.getPasswordStrength(values.password) : {};
-    const { data, collectionIds } = await common.getEncCipherForRequest(
-      cipher,
-      {
-        writeableCollections: allCollections.filter((c) => common.isChangeCipher(c)),
-        isNewCipher: true,
-        cloneMode
-      }
-    )
-    const payload = {
-      ...data,
-      collectionIds,
-      score: passwordStrength.score,
-    }
-    await cipherServices.create(payload).then(async (response) => {
+    await shareWrite.sendToShare(async () => {
+      const { data, collectionIds } = await common.getEncCipherForRequest(
+        cipher,
+        {
+          writeableCollections: allCollections.filter((c) => common.isChangeCipher(c)),
+          isNewCipher: true,
+          cloneMode
+        }
+      )
+      return await cipherServices.create({
+        ...data,
+        collectionIds,
+        score: passwordStrength.score,
+      })
+    }).then(async (response) => {
       setOriginCipher({ ...cipher, id: response.id })
       await createOtp(values);
       global.pushSuccess(t('notification.success.cipher.created'));
@@ -187,29 +189,34 @@ function FormData(props) {
   }
 
   const editCipher = async (values) => {
-    const oldValues = common.convertCipherToForm(originItem)
-    const cipher = {
-      ...common.convertFormToCipher({ ...oldValues, ...values, type: type }),
-      id: originItem.id,
-      attachments: originItem.attachments,
-      passwordHistory: originItem.passwordHistory,
-      organizationId: originItem.organizationId,
-      favorite: originItem.favorite,
-    };
     const passwordStrength = values.password ? common.getPasswordStrength(values.password) : {};
-    const { data, collectionIds } = await common.getEncCipherForRequest(
-      cipher,
-      {
-        writeableCollections: allCollections.filter((c) => common.isChangeCipher(c)),
-        nonWriteableCollections: allCollections.filter((c) => !common.isChangeCipher(c)),
-      }
-    )
-    const payload = {
-      ...data,
-      collectionIds,
-      score: passwordStrength.score,
-    }
-    await cipherServices.update(originItem.id, payload).then(async () => {
+    // `base` is the item as opened, or the server's copy when retrying after a key rotation.
+    await shareWrite.sendToShare(async (base) => {
+      const oldValues = common.convertCipherToForm(base)
+      const cipher = {
+        ...common.convertFormToCipher({ ...oldValues, ...values, type: type }),
+        id: base.id,
+        attachments: base.attachments,
+        passwordHistory: base.passwordHistory,
+        organizationId: base.organizationId,
+        favorite: base.favorite,
+        // Sent as lastKnownRevisionDate, so the server can reject an edit of an outdated copy.
+        revisionDate: base.revisionDate,
+      };
+      const { data, collectionIds } = await common.getEncCipherForRequest(
+        cipher,
+        {
+          writeableCollections: allCollections.filter((c) => common.isChangeCipher(c)),
+          nonWriteableCollections: allCollections.filter((c) => !common.isChangeCipher(c)),
+        }
+      )
+      await cipherServices.update(base.id, {
+        ...data,
+        collectionIds,
+        score: passwordStrength.score,
+      })
+      return cipher
+    }, { original: originItem }).then(async (cipher) => {
       setOriginCipher(cipher)
       await createOtp(values);
       global.pushSuccess(t('notification.success.cipher.updated'))

@@ -159,6 +159,16 @@ function add_sharing_members(organizationId, data) {
   })
 }
 
+// Post-quantum phase 4: replaces the share key, every member's copy and the re-encrypted items
+// in one transaction. 409 `members_changed` / `revision_conflict`: sync and try again.
+function rotate_key(organizationId, data) {
+  return request({
+    url: global.endpoint.SHARING_ROTATE_KEY.replace(':organization_id', organizationId),
+    method: 'post',
+    data
+  })
+}
+
 export default {
   share,
   sharing_multiple,
@@ -179,5 +189,6 @@ export default {
   update_sharing_group,
   update_sharing_member,
   add_sharing_member,
-  add_sharing_members
+  add_sharing_members,
+  rotate_key
 }

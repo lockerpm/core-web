@@ -26,6 +26,13 @@ async function users_me_block_policy() {
   })
 }
 
+async function users_me_revision_date() {
+  return request({
+    url: global.endpoint.USERS_ME_REVISION_DATE,
+    method: 'get',
+  })
+}
+
 async function update_users_me(data = {}) {
   return request({
     url: global.endpoint.USERS_ME,
@@ -345,10 +352,30 @@ async function reset_password(data = {
   })
 }
 
+// Uploads the post-quantum key pair once. The server answers 409 if the user already has one
+// and never overwrites it.
+async function users_me_pq_keys(data = {
+  master_password_hash,
+  public_key,
+  encrypted_private_key
+}) {
+  return request({
+    url: global.endpoint.USERS_ME_PQ_KEYS,
+    method: 'post',
+    data: {
+      master_password_hash: data.master_password_hash,
+      public_key: data.public_key,
+      encrypted_private_key: data.encrypted_private_key
+    }
+  })
+}
+
 export default {
   users_me,
+  users_me_pq_keys,
   users_me_violation,
   users_me_block_policy,
+  users_me_revision_date,
   update_users_me,
   users_me_devices,
   remove_device,

@@ -5,6 +5,9 @@
   "dependencies": {
     "@lockerpm/client-service": "2.4.1",
     "@lockerpm/design": "^1.0.17",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.2.0",
+    "@noble/post-quantum": "^0.7.1",
     "apexcharts": "^3.44.2",
     "axios": "^1.15.0",
     "big-integer": "^1.6.51",

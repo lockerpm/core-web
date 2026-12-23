@@ -14,6 +14,7 @@ import vaultHistoryComponents from "./components/history";
 import cipherServices from "../../../services/cipher";
 
 import common from "../../../utils/common";
+import shareWrite from "../../../utils/common/shareWrite";
 import global from "../../../config/global";
 
 const VaultHistory = () => {
@@ -143,29 +144,33 @@ const VaultHistory = () => {
 
   const onUpdateCipher = async () => {
     setCallingAPI(true);
-    const formData = common.convertCipherToForm(originCipher);
-    formData.password = selectedHistory?.password;
-    const cipher = {
-      ...common.convertFormToCipher(formData),
-      id: originCipher.id,
-      passwordHistory: originCipher.passwordHistory,
-      organizationId: originCipher.organizationId,
-      favorite: originCipher.favorite,
-    }
-    const passwordStrength = formData.password ? common.getPasswordStrength(formData.password) : {};
-    const { data, collectionIds } = await common.getEncCipherForRequest(
-      cipher,
-      {
-        writeableCollections: allCollections.filter((c) => common.isOwner(c)),
-        nonWriteableCollections: allCollections.filter((c) => !common.isOwner(c)),
+    // `base` is the item as opened, or the server's copy when retrying after a key rotation.
+    await shareWrite.sendToShare(async (base) => {
+      const formData = common.convertCipherToForm(base);
+      formData.password = selectedHistory?.password;
+      const cipher = {
+        ...common.convertFormToCipher(formData),
+        id: base.id,
+        passwordHistory: base.passwordHistory,
+        organizationId: base.organizationId,
+        favorite: base.favorite,
+        // Sent as lastKnownRevisionDate, so the server can reject an edit of an outdated copy.
+        revisionDate: base.revisionDate,
       }
-    )
-    const payload = {
-      ...data,
-      collectionIds,
-      score: passwordStrength.score,
-    }
-    await cipherServices.update(originCipher.id, payload).then(() => {
+      const passwordStrength = formData.password ? common.getPasswordStrength(formData.password) : {};
+      const { data, collectionIds } = await common.getEncCipherForRequest(
+        cipher,
+        {
+          writeableCollections: allCollections.filter((c) => common.isOwner(c)),
+          nonWriteableCollections: allCollections.filter((c) => !common.isOwner(c)),
+        }
+      )
+      return await cipherServices.update(base.id, {
+        ...data,
+        collectionIds,
+        score: passwordStrength.score,
+      })
+    }, { original: originCipher }).then(() => {
       global.pushSuccess(t('notification.success.cipher.updated'));
       setRestoreVisible(false);
       global.navigate(listRouterName, listRouterParams, listRouterQuery);

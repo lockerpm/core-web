@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux';
 
 import noticeCardComponents from '../notice-card';
 import modalsComponents from '../modals';
+import postQuantumComponents from '../post-quantum';
 
 import global from '../../config/global';
 import storeActions from '../../store/actions';
@@ -10,8 +11,12 @@ import storeActions from '../../store/actions';
 function NoticeCards(props) {
   const {
     ConfirmMyShare,
-    EmergencyAccessInvitations
+    EmergencyAccessInvitations,
+    UnsafeShares,
+    UnsafeEmergencyAccess
   } = noticeCardComponents;
+
+  const { usePqShareState } = postQuantumComponents;
 
   const {
     EncryptionUpdateModal
@@ -24,6 +29,18 @@ function NoticeCards(props) {
   const userInfo = useSelector((state) => state.auth.userInfo);
 
   const [encryptionUpdateVisible, setEncryptionUpdateVisible] = useState(false);
+  const [unsafeSharesClosed, setUnsafeSharesClosed] = useState(false);
+
+  const allCollections = useSelector((state) => state.collection.allCollections);
+  const pqState = usePqShareState();
+
+  // Open the My Shares tab that has an unsafe share: items first, then folders
+  const unsafeSharesMenuType = useMemo(() => {
+    const onlyFolders = pqState.unsafeShares.length > 0 && pqState.unsafeShares.every(
+      (s) => (allCollections || []).some((c) => c.organizationId === s.id)
+    )
+    return onlyFolders ? global.constants.MENU_TYPES.FOLDERS : global.constants.MENU_TYPES.CIPHERS
+  }, [pqState.unsafeShares, allCollections])
 
   const isConfirmMyShare = useMemo(() => {
     return !!myShares.find((s) => {
@@ -52,6 +69,14 @@ function NoticeCards(props) {
 
   return (
     <div className={`notice-cards ${className}`}>
+      {
+        !unsafeSharesClosed && pqState.unsafeShares.length > 0 && <UnsafeShares
+          count={pqState.unsafeShares.length}
+          menuType={unsafeSharesMenuType}
+          onClose={() => setUnsafeSharesClosed(true)}
+        />
+      }
+      <UnsafeEmergencyAccess />
       {
         confirmMyShareVisible && <ConfirmMyShare />
       }
