@@ -1,4 +1,4 @@
 [submodule "src/core-js"]
 	path = src/core-js
 	url = https://github.com/lockerpm/core-js.git
-	branch = refactor/password-rsa-to-kem
+	branch = password
